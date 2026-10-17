@@ -102,6 +102,53 @@ pre.wa{white-space:pre-wrap;background:#f4f6f9;border:1px solid var(--line);bord
 #authBg input{margin-bottom:10px}
 .topright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #syncStat{font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+body.ro .adm{display:none!important}
+body:not(.ro) .ro-only{display:none!important}
+body.ro .g-form{grid-template-columns:1fr}
+input:disabled,textarea:disabled{background:#f4f6f9;color:#3a4756}
+#mnav{display:none}
+@media(max-width:760px){
+ #mnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0c3d68;overflow-x:auto;z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+ #mnav button{width:auto;margin:0;flex:0 0 auto;background:none;border:0;color:#bcd3ea;font-size:18px;display:flex;flex-direction:column;align-items:center;padding:3px 9px;gap:1px;border-radius:8px;cursor:pointer}
+ #mnav button span{font-size:10.5px}
+ #mnav button.active{background:rgba(255,255,255,.16);color:#fff}
+ main{padding:12px 12px 92px}
+ .top h1{font-size:19px}.kpi .val{font-size:19px}
+ .filters{width:100%}.filters input,.filters select{min-width:0;flex:1 1 140px;width:auto}
+ .card{padding:14px}.card h3{flex-direction:column;align-items:stretch}
+ .row2{grid-template-columns:1fr}
+ .toast{left:12px;right:12px;bottom:84px;max-width:none}
+ .modal{padding:16px}.topright{width:100%}.yearsel{margin-left:auto}
+}
+/* ===== Halaman Warga (mobile-first) ===== */
+#wargaApp{display:none;min-height:100vh;background:#f4f6f9}
+.w-head{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0c3d68,#1769aa);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.w-head b{display:block;font-size:16px}.w-head small{opacity:.85;font-size:12px}
+.w-head select{width:auto;padding:6px 8px;border-radius:8px;border:0}
+.w-main{max-width:640px;margin:0 auto;padding:14px 14px 96px}
+.w-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -2px 10px rgba(16,40,70,.06)}
+.w-nav button{width:auto;margin:0;flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px;color:#8a96a3;padding:4px 10px;cursor:pointer}
+.w-nav button span{font-size:11px}.w-nav button.active{color:var(--pri);font-weight:700}
+.w-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.w-card h4{margin:0 0 10px;font-size:14.5px}
+.w-hero{background:linear-gradient(135deg,#0f4c81,#1769aa);color:#fff;border:0}
+.w-hero .lbl{opacity:.85;font-size:12.5px}.w-hero .big{font-size:28px;font-weight:700;margin:4px 0}
+.w-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.w-mini{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.w-mini .lbl{font-size:11.5px;color:var(--mute)}.w-mini .v{font-size:17px;font-weight:700;margin-top:3px}
+.w-bars{display:flex;align-items:flex-end;gap:4px;margin-top:6px}
+.w-bars>div{flex:1;display:flex;flex-direction:column;align-items:stretch}
+.w-bars>div>span{display:flex;align-items:flex-end;gap:1px;height:100px}
+.w-bars i{flex:1;display:block;border-radius:2px 2px 0 0;min-height:1px}
+.w-bars small{text-align:center;font-size:9.5px;color:var(--mute);margin-top:3px}
+.w-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5}
+.w-item:last-child{border:0}.w-item .t{font-weight:600}.w-item .s{font-size:12px;color:var(--mute);margin-top:2px}
+.w-months{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.w-months div{border-radius:10px;padding:9px 4px;text-align:center;font-size:12px;font-weight:600;line-height:1.4}
+.w-months .c{background:var(--ok-soft);color:var(--ok)}.w-months .d{background:var(--bad-soft);color:var(--bad)}.w-months .f{background:#eef1f5;color:#9aa4ae}
+.w-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.w-chips .chip{flex:0 0 auto}.w-chips .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.w-month-h{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;font-size:13.5px;color:var(--pri)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -111,21 +158,33 @@ pre.wa{white-space:pre-wrap;background:#f4f6f9;border:1px solid var(--line);bord
     <h2>⚙️ Setup Koneksi</h2>
     <div class="muted small" style="margin-bottom:14px">Sekali saja. Ambil dari Supabase → Project Settings → API.</div>
     <label>Project URL</label><input id="cfgUrl" placeholder="https://xxxx.supabase.co">
-    <label>anon public key</label><input id="cfgKey" placeholder="eyJhbGciOi...">
+    <label>anon / publishable key</label><input id="cfgKey" placeholder="eyJhbGciOi... / sb_publishable_...">
     <button class="btn" id="cfgBtn" style="width:100%;justify-content:center;margin-top:6px">Simpan & Lanjut</button>
     <div class="msg" id="cfgMsg"></div>
   </div>
   <div class="box" id="loginBox" style="display:none">
     <h2>💰 Kas RT 03</h2>
-    <div class="muted" style="margin-bottom:16px">RW 24 · Vila Dago Kintamani — Login Bendahara</div>
-    <input id="lgEmail" type="email" placeholder="Email" autocomplete="username">
+    <div class="muted" style="margin-bottom:16px">RW 24 · Vila Dago Kintamani</div>
+    <input id="lgEmail" type="text" placeholder="Email atau kode rumah (mis. g701)" autocomplete="username" autocapitalize="none">
     <input id="lgPass" type="password" placeholder="Password" autocomplete="current-password">
     <button class="btn" id="lgBtn" style="width:100%;justify-content:center;margin-top:4px">Masuk</button>
     <div class="msg" id="lgMsg"></div>
-    <div class="small muted" style="margin-top:14px;text-align:right"><a href="#" id="cfgReset">ubah koneksi</a></div>
+    <div class="small muted" style="margin-top:10px">Warga: cukup ketik kode rumah, contoh <b>g701</b>.</div>
+    <div class="small muted" style="margin-top:8px;text-align:right"><a href="#" id="cfgReset">ubah koneksi</a></div>
   </div>
   <div class="box" id="loadBox"><h2>⏳ Memuat...</h2><div class="muted" id="loadMsg">Menghubungkan ke server</div></div>
 </div>
+<div id="wargaApp">
+  <header class="w-head"><div><b id="wNama">Kas RT 03</b><small id="wSub"></small></div><select id="wYear"></select></header>
+  <div class="w-main" id="wMain"></div>
+  <nav class="w-nav">
+    <button data-w="home" class="active">🏠<span>Beranda</span></button>
+    <button data-w="keluar">📤<span>Uang Keluar</span></button>
+    <button data-w="iuran">🧾<span>Iuran Saya</span></button>
+    <button data-w="akun">👤<span>Akun</span></button>
+  </nav>
+</div>
+<nav id="mnav"></nav>
 <div class="app">
 <aside>
   <div class="brand"><b>💰 Kas RT 03</b><small>RW 24 · Vila Dago Kintamani</small></div>
@@ -137,6 +196,9 @@ pre.wa{white-space:pre-wrap;background:#f4f6f9;border:1px solid var(--line);bord
     <button data-p="warga"><span class="ic">👥</span>Data Warga</button>
     <button data-p="laporan"><span class="ic">📑</span>Laporan & Export</button>
     <button data-p="setting"><span class="ic">⚙️</span>Pengaturan & Backup</button>
+    <button data-p="log"><span class="ic">🕘</span>Riwayat Aktivitas</button>
+    <button data-p="akun" class="adm"><span class="ic">🔐</span>Akun Warga</button>
+    <button onclick="gantiPassword()"><span class="ic">🔑</span>Ganti Password</button>
     <button onclick="logout()"><span class="ic">🚪</span>Logout</button>
   </nav>
   <div class="side-foot" id="sideFoot"></div>
@@ -144,7 +206,7 @@ pre.wa{white-space:pre-wrap;background:#f4f6f9;border:1px solid var(--line);bord
 <main>
   <div class="top">
     <div><h1 id="pageTitle">Dashboard</h1><div class="sub" id="pageSub"></div></div>
-    <div class="topright"><span id="syncStat">☁️ -</span><button class="btn sec sm" onclick="logout()">🚪 Logout</button><div class="yearsel">Tahun Buku <select id="yearSel" style="width:auto;padding:5px 8px"></select></div></div>
+    <div class="topright"><span class="badge b-pri ro-only" style="padding:7px 11px">👁️ Mode Pengurus · lihat saja</span><button class="btn sec sm ro-only" onclick="loadState()">🔄 Muat ulang</button><span id="syncStat" class="adm">☁️ -</span><div class="yearsel">Tahun Buku <select id="yearSel" style="width:auto;padding:5px 8px"></select></div></div>
   </div>
   <div id="globalAlert"></div>
 
@@ -167,7 +229,7 @@ pre.wa{white-space:pre-wrap;background:#f4f6f9;border:1px solid var(--line);bord
   <!-- MASUK -->
   <section class="page" id="p-masuk">
     <div class="grid g-form">
-      <div class="card" id="formMasukCard">
+      <div class="card adm" id="formMasukCard">
         <h3 id="fmTitle">Catat Uang Masuk</h3>
         <div class="row2">
           <div><label>Tanggal</label><input type="date" id="fmTgl"></div>
@@ -203,7 +265,7 @@ pre.wa{white-space:pre-wrap;background:#f4f6f9;border:1px solid var(--line);bord
   <!-- KELUAR -->
   <section class="page" id="p-keluar">
     <div class="grid g-form">
-      <div class="card" id="formKeluarCard">
+      <div class="card adm" id="formKeluarCard">
         <h3 id="fkTitle">Catat Uang Keluar</h3>
         <label>Template pengeluaran rutin (klik untuk isi cepat)</label>
         <div class="chips" id="fkQuick"></div>
@@ -283,30 +345,46 @@ pre.wa{white-space:pre-wrap;background:#f4f6f9;border:1px solid var(--line);bord
         <h3>Identitas & Saldo Awal</h3>
         <div class="row2"><div><label>Nama Lingkungan</label><input id="stNama"></div><div><label>Ketua RT</label><input id="stKetua"></div></div>
         <div class="row2"><div><label>Bendahara</label><input id="stBend"></div><div><label>No. Rekening Kas (untuk teks WA)</label><input id="stRek" placeholder="mis. BCA 123xxx a.n. ..."></div></div>
+        <label>No. WhatsApp Bendahara (untuk tombol konfirmasi bayar & tanya admin)</label><input id="stWa" placeholder="08xxxxxxxxxx">
         <label>Saldo Kas Awal 1 Januari <span id="stYearLbl"></span> (Rp)</label><input id="stSaldo" inputmode="numeric">
         <div class="muted small" style="margin-top:4px">Kosongkan untuk tahun baru agar otomatis meneruskan saldo akhir tahun sebelumnya.</div>
         <label>Template Pengeluaran Rutin (satu baris: Uraian | Kategori | Jumlah)</label>
         <textarea id="stRutin" rows="6"></textarea>
-        <div class="btn-row"><button class="btn" id="stSave">💾 Simpan Pengaturan</button></div>
+        <div class="btn-row adm"><button class="btn" id="stSave">💾 Simpan Pengaturan</button></div>
       </div>
       <div class="card">
         <h3>Backup, Restore & Import</h3>
-        <div class="alert warn">Data tersimpan <b>online di server (Supabase)</b> dan bisa dibuka dari perangkat mana pun setelah login. Tetap lakukan <b>Backup</b> .json tiap akhir bulan sebagai cadangan.</div>
+        <div class="alert warn">Data tersimpan <b>online di server</b>. Tetap lakukan <b>Download Backup</b> .json tiap akhir bulan sebagai cadangan.</div>
         <div class="btn-row">
           <button class="btn" id="bkSave">⬇️ Download Backup (.json)</button>
-          <button class="btn sec" id="bkLoad">⬆️ Restore dari Backup</button>
+          <button class="btn sec adm" id="bkLoad">⬆️ Restore dari Backup</button>
           <input type="file" id="bkFile" accept=".json" style="display:none">
         </div>
         <div id="bkInfo" class="muted small" style="margin-top:8px"></div>
+        <div class="adm">
         <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
         <b>Import dari Excel "Iuran RT03"</b>
         <div class="muted small" style="margin:6px 0 10px;line-height:1.5">Membaca sheet <i>Rekap Iuran</i> (nama, tarif, nominal per bulan) dan <i>Rekap Keluar dan Masuk Kas</i> (saldo awal & rincian pengeluaran di kolom Remarks). Data tahun buku tersebut akan <b>diganti</b> dengan isi Excel.</div>
         <button class="btn sec" id="imBtn">📂 Pilih File Excel (.xlsx)</button><input type="file" id="imFile" accept=".xlsx" style="display:none">
         <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
         <b>Reset</b>
-        <div class="btn-row"><button class="btn sec" id="rsSeed">↺ Kembalikan ke Data Awal</button><button class="btn bad" id="rsAll">🗑️ Kosongkan Semua Transaksi</button></div>
+        <div class="btn-row"><button class="btn bad" id="rsAll">🗑️ Kosongkan Semua Transaksi</button></div>
+        </div>
       </div>
     </div>
+  </section>
+  <!-- RIWAYAT -->
+  <section class="page" id="p-log">
+    <div class="card"><h3>Riwayat Aktivitas Admin <span class="filters"><input id="lgQ" placeholder="Cari aktivitas"></span></h3>
+      <div class="muted small" style="margin-bottom:8px">Setiap perubahan data oleh admin tercatat otomatis di sini sebagai jejak transparansi untuk pengurus.</div>
+      <div class="tbl-wrap" style="max-height:640px"><table id="tblLog"></table></div></div>
+  </section>
+  <!-- AKUN WARGA -->
+  <section class="page" id="p-akun">
+    <div class="card"><h3>Akun Login Warga <span class="filters"><input id="akQ" placeholder="Cari blok / nama"></span></h3>
+      <div class="info small" id="akInfo"></div>
+      <div class="btn-row"><button class="btn" id="akBulk">🔐 Buat Akun Otomatis (yang belum)</button><button class="btn sec" id="akExport">📥 Export Daftar Akun</button><button class="btn sec" id="akPublish">📡 Publikasikan Ulang Data Warga</button></div>
+      <div class="tbl-wrap" style="max-height:600px;margin-top:14px"><table id="tblAkun"></table></div></div>
   </section>
 </main>
 </div>
@@ -334,8 +412,7 @@ const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus',
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const KAT_MASUK=['Iuran Warga','Donasi / Sumbangan','Sewa Fasilitas','Bunga / Jasa Bank','Lain-lain'];
 const KAT_KELUAR=['Iuran RW','Kebersihan & Sampah','Keamanan','Utilitas (Listrik/Air)','Fasilitas & Perawatan','Kegiatan Warga','Sosial & Kesehatan','Administrasi','Lain-lain'];
-const SEED={"houses":[{"id":"h01","blok":"G7/1","nama":"Angga Karunia","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h02","blok":"G7/2","nama":"Agung Mungky (Ewu)","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h03","blok":"G7/3","nama":"Tulus","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h04","blok":"G7/3A","nama":"Arif Hasyim N","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h05","blok":"G7/5","nama":"Susmardi","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h06","blok":"G7/6","nama":"Hero Supangat","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h07","blok":"G7/7","nama":"Eko Prastianto","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h08","blok":"G7/8","nama":"Cahyo","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h09","blok":"G7/9","nama":"Herdi Zonda","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h10","blok":"G7/10","nama":"Ricky Heryawan","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h11","blok":"G7/11","nama":"Mispan","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h12","blok":"G7/12","nama":"Bambang S","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h13","blok":"G7/12A","nama":"Demi/Dika","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h14","blok":"G7/14","nama":"Bu Tien","tarif":25000,"hp":"","status":"Dihuni","ket":""},{"id":"h15","blok":"G7/15","nama":"Ali Sanjaya","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h16","blok":"G7/16","nama":"Nico/ Burhan","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h17","blok":"G7/17","nama":"KDMP","tarif":50000,"hp":"","status":"Dihuni","ket":""},{"id":"h18","blok":"G7/18","nama":"Nuel","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h19","blok":"G7/19","nama":"Aam Mucharam","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h20","blok":"G7/20","nama":"Handaru","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h21","blok":"G8/1","nama":"Luther","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h22","blok":"G8/2","nama":"Umar (Alm)","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h23","blok":"G8/3","nama":"Aldino Adhi S.","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h24","blok":"G8/3A","nama":"Ilhamdi Akbar","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h25","blok":"G8/5","nama":"Eko Basmallah","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h26","blok":"G8/6","nama":"Muin Hamdani","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h27","blok":"G8/7","nama":"Widio B Rahmulyo","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h28","blok":"G8/8","nama":"Bu Lia Tyas","tarif":100000,"hp":"","status":"Dihuni","ket":""},{"id":"h29","blok":"G8/9","nama":"Anwar","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h30","blok":"G8/10","nama":"Bu Lusi","tarif":25000,"hp":"","status":"Dihuni","ket":""},{"id":"h31","blok":"G8/11","nama":"Yudha Maaz","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h32","blok":"G8/12","nama":"Dadi Malik","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h33","blok":"G8/12A","nama":"Julwan H Purba","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h34","blok":"G8/14","nama":"Ginting","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h35","blok":"G8/15","nama":"Harisman","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h36","blok":"G10/1","nama":"Kosong (Infonya Garasi dibayar Fega)","tarif":120000,"hp":"","status":"Kosong","ket":""},{"id":"h37","blok":"G10/2","nama":"Rio","tarif":75000,"hp":"","status":"Dihuni","ket":""},{"id":"h38","blok":"G10/3","nama":"Abisono Kolopaking","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h39","blok":"G10/3A","nama":"Abisono Kolopaking","tarif":0,"hp":"","status":"Dihuni","ket":""},{"id":"h40","blok":"G10/5","nama":"Yusup (Kontrak)","tarif":120000,"hp":"","status":"Kontrak","ket":""},{"id":"h41","blok":"G10/6","nama":"Faisal","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h42","blok":"G10/7","nama":"Listyanto Mituhu","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h43","blok":"G10/7A","nama":"Wina Huijts","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h44","blok":"G10/8","nama":"Parjuni","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h45","blok":"G10/10","nama":"Adrian","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h46","blok":"G10/11","nama":"Daniyardi Dani","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h47","blok":"G10/12","nama":"Iwan","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h48","blok":"G10/12A","nama":"Ramon","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h49","blok":"G10/14","nama":"Ramon","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h50","blok":"G10/15","nama":"Mohamad Nur Yulianto","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h51","blok":"G11/21","nama":"Buchori","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h52","blok":"G11/22","nama":"Ginting","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h53","blok":"G11/23","nama":"Tabah","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h54","blok":"G11/24","nama":"Bu Anita","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h55","blok":"G11/25","nama":"Arif Hasyim N","tarif":0,"hp":"","status":"Dihuni","ket":""},{"id":"h56","blok":"G11/26","nama":"Utama K","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h57","blok":"G11/27","nama":"Sharfan Fega","tarif":120000,"hp":"","status":"Dihuni","ket":""},{"id":"h58","blok":"G11/28","nama":"Tedi Suwardi","tarif":120000,"hp":"","status":"Dihuni","ket":""}],"masuk":[{"id":"m0001","tgl":"2026-01-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0002","tgl":"2026-02-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0003","tgl":"2026-03-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0004","tgl":"2026-04-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0005","tgl":"2026-05-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0006","tgl":"2026-06-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0007","tgl":"2026-07-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0008","tgl":"2026-08-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0009","tgl":"2026-09-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0010","tgl":"2026-10-10","houseId":"h01","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0011","tgl":"2026-01-10","houseId":"h02","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0012","tgl":"2026-02-10","houseId":"h02","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0013","tgl":"2026-03-10","houseId":"h02","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0014","tgl":"2026-04-10","houseId":"h02","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0015","tgl":"2026-05-10","houseId":"h02","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0016","tgl":"2026-01-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0017","tgl":"2026-02-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0018","tgl":"2026-03-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0019","tgl":"2026-04-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0020","tgl":"2026-05-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0021","tgl":"2026-06-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0022","tgl":"2026-07-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0023","tgl":"2026-08-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0024","tgl":"2026-09-10","houseId":"h03","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0025","tgl":"2026-01-10","houseId":"h04","kategori":"Iuran Warga","jumlah":900000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0026","tgl":"2026-09-10","houseId":"h04","kategori":"Iuran Warga","jumlah":900000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0027","tgl":"2026-01-10","houseId":"h05","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0028","tgl":"2026-10-10","houseId":"h05","kategori":"Iuran Warga","jumlah":1080000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0029","tgl":"2026-03-10","houseId":"h06","kategori":"Iuran Warga","jumlah":1440000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0030","tgl":"2026-02-10","houseId":"h07","kategori":"Iuran Warga","jumlah":1440000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0031","tgl":"2026-01-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0032","tgl":"2026-02-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0033","tgl":"2026-03-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0034","tgl":"2026-04-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0035","tgl":"2026-05-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0036","tgl":"2026-06-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0037","tgl":"2026-07-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0038","tgl":"2026-08-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0039","tgl":"2026-09-10","houseId":"h08","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0040","tgl":"2026-01-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0041","tgl":"2026-02-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0042","tgl":"2026-03-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0043","tgl":"2026-04-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0044","tgl":"2026-05-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0045","tgl":"2026-06-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0046","tgl":"2026-07-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0047","tgl":"2026-08-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0048","tgl":"2026-09-10","houseId":"h09","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0049","tgl":"2026-01-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0050","tgl":"2026-02-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0051","tgl":"2026-03-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0052","tgl":"2026-04-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0053","tgl":"2026-05-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0054","tgl":"2026-06-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0055","tgl":"2026-07-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0056","tgl":"2026-08-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0057","tgl":"2026-09-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0058","tgl":"2026-10-10","houseId":"h10","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0059","tgl":"2026-01-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0060","tgl":"2026-02-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0061","tgl":"2026-03-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0062","tgl":"2026-04-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0063","tgl":"2026-05-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0064","tgl":"2026-06-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0065","tgl":"2026-07-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0066","tgl":"2026-08-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0067","tgl":"2026-09-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0068","tgl":"2026-10-10","houseId":"h12","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0069","tgl":"2026-03-10","houseId":"h13","kategori":"Iuran Warga","jumlah":1440000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0070","tgl":"2026-03-10","houseId":"h14","kategori":"Iuran Warga","jumlah":300000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0071","tgl":"2026-01-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0072","tgl":"2026-02-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0073","tgl":"2026-03-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0074","tgl":"2026-04-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0075","tgl":"2026-05-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0076","tgl":"2026-06-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0077","tgl":"2026-07-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0078","tgl":"2026-08-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0079","tgl":"2026-09-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0080","tgl":"2026-10-10","houseId":"h15","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0081","tgl":"2026-08-10","houseId":"h17","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0082","tgl":"2026-09-10","houseId":"h17","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0083","tgl":"2026-10-10","houseId":"h17","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0084","tgl":"2026-01-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0085","tgl":"2026-02-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0086","tgl":"2026-03-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0087","tgl":"2026-04-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0088","tgl":"2026-05-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0089","tgl":"2026-06-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0090","tgl":"2026-07-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0091","tgl":"2026-08-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0092","tgl":"2026-09-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0093","tgl":"2026-10-10","houseId":"h19","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0094","tgl":"2026-05-10","houseId":"h20","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0095","tgl":"2026-09-10","houseId":"h20","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0096","tgl":"2026-01-10","houseId":"h21","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0097","tgl":"2026-08-10","houseId":"h21","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0098","tgl":"2026-03-10","houseId":"h23","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0099","tgl":"2026-09-10","houseId":"h23","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0100","tgl":"2026-01-10","houseId":"h25","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0101","tgl":"2026-02-10","houseId":"h25","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0102","tgl":"2026-03-10","houseId":"h25","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0103","tgl":"2026-04-10","houseId":"h25","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0104","tgl":"2026-05-10","houseId":"h25","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0105","tgl":"2026-06-10","houseId":"h25","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0106","tgl":"2026-01-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0107","tgl":"2026-02-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0108","tgl":"2026-03-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0109","tgl":"2026-04-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0110","tgl":"2026-05-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0111","tgl":"2026-06-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0112","tgl":"2026-07-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0113","tgl":"2026-08-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0114","tgl":"2026-09-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0115","tgl":"2026-10-10","houseId":"h26","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0116","tgl":"2026-02-10","houseId":"h27","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0117","tgl":"2026-04-10","houseId":"h27","kategori":"Iuran Warga","jumlah":240000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0118","tgl":"2026-05-10","houseId":"h27","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0119","tgl":"2026-06-10","houseId":"h27","kategori":"Iuran Warga","jumlah":240000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0120","tgl":"2026-01-10","houseId":"h28","kategori":"Iuran Warga","jumlah":300000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0121","tgl":"2026-06-10","houseId":"h28","kategori":"Iuran Warga","jumlah":300000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0122","tgl":"2026-07-10","houseId":"h28","kategori":"Iuran Warga","jumlah":200000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0123","tgl":"2026-08-10","houseId":"h28","kategori":"Iuran Warga","jumlah":200000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0124","tgl":"2026-01-10","houseId":"h29","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0125","tgl":"2026-04-10","houseId":"h29","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0126","tgl":"2026-07-10","houseId":"h29","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0127","tgl":"2026-08-10","houseId":"h29","kategori":"Iuran Warga","jumlah":360000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0128","tgl":"2026-02-10","houseId":"h30","kategori":"Iuran Warga","jumlah":300000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0129","tgl":"2026-01-10","houseId":"h31","kategori":"Iuran Warga","jumlah":500000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0130","tgl":"2026-06-10","houseId":"h31","kategori":"Iuran Warga","jumlah":500000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0131","tgl":"2026-09-10","houseId":"h31","kategori":"Iuran Warga","jumlah":500000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0132","tgl":"2026-01-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0133","tgl":"2026-02-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0134","tgl":"2026-03-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0135","tgl":"2026-04-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0136","tgl":"2026-05-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0137","tgl":"2026-06-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0138","tgl":"2026-07-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0139","tgl":"2026-08-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0140","tgl":"2026-09-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0141","tgl":"2026-10-10","houseId":"h32","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0142","tgl":"2026-01-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0143","tgl":"2026-02-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0144","tgl":"2026-03-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0145","tgl":"2026-04-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0146","tgl":"2026-05-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0147","tgl":"2026-06-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0148","tgl":"2026-07-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0149","tgl":"2026-08-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0150","tgl":"2026-09-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0151","tgl":"2026-10-10","houseId":"h33","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0152","tgl":"2026-01-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0153","tgl":"2026-02-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0154","tgl":"2026-03-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0155","tgl":"2026-04-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0156","tgl":"2026-05-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0157","tgl":"2026-06-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0158","tgl":"2026-07-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0159","tgl":"2026-08-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0160","tgl":"2026-09-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0161","tgl":"2026-10-10","houseId":"h34","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0162","tgl":"2026-03-10","houseId":"h35","kategori":"Iuran Warga","jumlah":840000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0163","tgl":"2026-01-10","houseId":"h37","kategori":"Iuran Warga","jumlah":150000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0164","tgl":"2026-03-10","houseId":"h37","kategori":"Iuran Warga","jumlah":150000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0165","tgl":"2026-05-10","houseId":"h37","kategori":"Iuran Warga","jumlah":150000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0166","tgl":"2026-07-10","houseId":"h37","kategori":"Iuran Warga","jumlah":150000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0167","tgl":"2026-09-10","houseId":"h37","kategori":"Iuran Warga","jumlah":150000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0168","tgl":"2026-01-10","houseId":"h38","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0169","tgl":"2026-07-10","houseId":"h38","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0170","tgl":"2026-02-10","houseId":"h41","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0171","tgl":"2026-09-10","houseId":"h41","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0172","tgl":"2026-01-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0173","tgl":"2026-02-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0174","tgl":"2026-03-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0175","tgl":"2026-04-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0176","tgl":"2026-05-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0177","tgl":"2026-06-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0178","tgl":"2026-07-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0179","tgl":"2026-08-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0180","tgl":"2026-09-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0181","tgl":"2026-10-10","houseId":"h42","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0182","tgl":"2026-01-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0183","tgl":"2026-02-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0184","tgl":"2026-03-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0185","tgl":"2026-04-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0186","tgl":"2026-05-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0187","tgl":"2026-06-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0188","tgl":"2026-07-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0189","tgl":"2026-08-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0190","tgl":"2026-09-10","houseId":"h43","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0191","tgl":"2026-03-10","houseId":"h44","kategori":"Iuran Warga","jumlah":1440000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0192","tgl":"2026-01-10","houseId":"h46","kategori":"Iuran Warga","jumlah":340000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0193","tgl":"2026-03-10","houseId":"h46","kategori":"Iuran Warga","jumlah":340000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0194","tgl":"2026-06-10","houseId":"h46","kategori":"Iuran Warga","jumlah":340000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0195","tgl":"2026-07-10","houseId":"h46","kategori":"Iuran Warga","jumlah":340000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0196","tgl":"2026-08-10","houseId":"h46","kategori":"Iuran Warga","jumlah":340000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0197","tgl":"2026-01-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0198","tgl":"2026-02-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0199","tgl":"2026-03-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0200","tgl":"2026-04-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0201","tgl":"2026-05-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0202","tgl":"2026-06-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0203","tgl":"2026-07-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0204","tgl":"2026-08-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0205","tgl":"2026-09-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0206","tgl":"2026-10-10","houseId":"h47","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0207","tgl":"2026-05-10","houseId":"h48","kategori":"Iuran Warga","jumlah":1440000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0208","tgl":"2026-01-10","houseId":"h49","kategori":"Iuran Warga","jumlah":1440000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0209","tgl":"2026-01-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0210","tgl":"2026-02-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0211","tgl":"2026-03-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0212","tgl":"2026-04-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0213","tgl":"2026-05-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0214","tgl":"2026-06-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0215","tgl":"2026-07-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0216","tgl":"2026-08-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0217","tgl":"2026-09-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0218","tgl":"2026-10-10","houseId":"h50","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0219","tgl":"2026-01-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0220","tgl":"2026-02-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0221","tgl":"2026-03-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0222","tgl":"2026-04-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0223","tgl":"2026-05-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0224","tgl":"2026-06-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0225","tgl":"2026-07-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0226","tgl":"2026-08-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0227","tgl":"2026-09-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0228","tgl":"2026-10-10","houseId":"h51","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0229","tgl":"2026-01-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0230","tgl":"2026-02-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0231","tgl":"2026-03-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0232","tgl":"2026-04-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0233","tgl":"2026-05-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0234","tgl":"2026-06-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0235","tgl":"2026-07-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0236","tgl":"2026-08-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0237","tgl":"2026-09-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0238","tgl":"2026-10-10","houseId":"h52","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0239","tgl":"2026-01-10","houseId":"h54","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0240","tgl":"2026-02-10","houseId":"h54","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0241","tgl":"2026-03-10","houseId":"h54","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0242","tgl":"2026-04-10","houseId":"h54","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0243","tgl":"2026-05-10","houseId":"h54","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0244","tgl":"2026-06-10","houseId":"h54","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0245","tgl":"2026-01-10","houseId":"h56","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0246","tgl":"2026-02-10","houseId":"h56","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0247","tgl":"2026-03-10","houseId":"h56","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0248","tgl":"2026-04-10","houseId":"h56","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0249","tgl":"2026-05-10","houseId":"h56","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0250","tgl":"2026-06-10","houseId":"h56","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0251","tgl":"2026-07-10","houseId":"h56","kategori":"Iuran Warga","jumlah":120000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0252","tgl":"2026-01-10","houseId":"h57","kategori":"Iuran Warga","jumlah":125000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0253","tgl":"2026-09-10","houseId":"h57","kategori":"Iuran Warga","jumlah":1375000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0254","tgl":"2026-01-10","houseId":"h58","kategori":"Iuran Warga","jumlah":720000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"},{"id":"m0255","tgl":"2026-05-10","houseId":"h58","kategori":"Iuran Warga","jumlah":480000,"metode":"Transfer","ket":"Data awal (migrasi Excel)"}],"keluar":[{"id":"k0001","tgl":"2026-01-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0002","tgl":"2026-01-28","kategori":"Kebersihan & Sampah","uraian":"Ganti Iuran Sampah Pak Nanang","jumlah":500000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0003","tgl":"2026-01-28","kategori":"Utilitas (Listrik/Air)","uraian":"Listrik Pos","jumlah":120000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0004","tgl":"2026-01-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1350000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0005","tgl":"2026-02-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0006","tgl":"2026-02-28","kategori":"Utilitas (Listrik/Air)","uraian":"Listrik Pos","jumlah":105000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0007","tgl":"2026-02-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1350000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0008","tgl":"2026-03-28","kategori":"Kegiatan Warga","uraian":"Bukber","jumlah":3000000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0009","tgl":"2026-03-28","kategori":"Sosial & Kesehatan","uraian":"Posyandu","jumlah":500000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0010","tgl":"2026-03-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1600000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0011","tgl":"2026-03-28","kategori":"Fasilitas & Perawatan","uraian":"Potong Rumput","jumlah":250000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0012","tgl":"2026-03-28","kategori":"Fasilitas & Perawatan","uraian":"Lampu Perempatan","jumlah":100000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0013","tgl":"2026-03-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0014","tgl":"2026-04-28","kategori":"Kegiatan Warga","uraian":"Halal bi Halal","jumlah":3000000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0015","tgl":"2026-04-28","kategori":"Fasilitas & Perawatan","uraian":"Cuci Karpet","jumlah":120000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0016","tgl":"2026-04-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1600000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0017","tgl":"2026-04-28","kategori":"Fasilitas & Perawatan","uraian":"Potong Rumput","jumlah":250000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0018","tgl":"2026-04-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0019","tgl":"2026-05-28","kategori":"Lain-lain","uraian":"Brur","jumlah":400000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0020","tgl":"2026-05-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1600000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0021","tgl":"2026-05-28","kategori":"Fasilitas & Perawatan","uraian":"Potong Rumput","jumlah":250000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0022","tgl":"2026-05-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0023","tgl":"2026-06-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1600000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0024","tgl":"2026-06-28","kategori":"Fasilitas & Perawatan","uraian":"Potong Rumput","jumlah":250000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0025","tgl":"2026-06-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0026","tgl":"2026-07-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0027","tgl":"2026-07-28","kategori":"Fasilitas & Perawatan","uraian":"Potong Rumput","jumlah":250000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0028","tgl":"2026-07-28","kategori":"Kegiatan Warga","uraian":"Iuran 17an","jumlah":2500000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0029","tgl":"2026-07-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1600000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0030","tgl":"2026-08-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3370000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0031","tgl":"2026-08-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1600000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0032","tgl":"2026-08-28","kategori":"Lain-lain","uraian":"Brur","jumlah":305000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0033","tgl":"2026-08-28","kategori":"Fasilitas & Perawatan","uraian":"Potong Rumput","jumlah":250000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0034","tgl":"2026-09-28","kategori":"Iuran RW","uraian":"Iuran RW","jumlah":3520000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0035","tgl":"2026-09-28","kategori":"Kebersihan & Sampah","uraian":"Sampah","jumlah":1600000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"},{"id":"k0036","tgl":"2026-09-28","kategori":"Keamanan","uraian":"Uang Kopi Security","jumlah":200000,"penerima":"","metode":"Tunai","ket":"Data awal (migrasi Excel)"}]};
-
+const SEED={"houses":[],"masuk":[],"keluar":[]}; // data asli sekarang disimpan di server, bukan di file publik
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>(n<0?'-':'')+'Rp '+Math.abs(Math.round(n||0)).toLocaleString('id-ID');
@@ -348,7 +425,7 @@ const yOf=t=>+t.slice(0,4), mOf=t=>+t.slice(5,7)-1;
 
 function defaultState(){
   return {
-    settings:{nama:'RT 03 / RW 24 Vila Dago Cluster Kintamani',ketua:'',bendahara:'Hero Satriya Supangat',rekening:'',tahun:2026,saldoAwal:{2026:12582847},
+    settings:{nama:'RT 03 / RW 24 Vila Dago Cluster Kintamani',ketua:'',bendahara:'Hero Satriya Supangat',rekening:'',tahun:2026,saldoAwal:{},
       rutin:[['Iuran RW','Iuran RW',3520000],['Iuran Sampah','Kebersihan & Sampah',1600000],['Potong Rumput','Fasilitas & Perawatan',250000],['Listrik Pos','Utilitas (Listrik/Air)',120000],['Uang Kopi Security','Keamanan',200000]]},
     houses:JSON.parse(JSON.stringify(SEED.houses)),
     masuk:JSON.parse(JSON.stringify(SEED.masuk)),
@@ -356,18 +433,28 @@ function defaultState(){
     meta:{created:new Date().toISOString(),seeded:true,lastBackup:null}
   };
 }
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||!S.houses){S=defaultState();localStorage.setItem(KEY,JSON.stringify(S))}
+let S=defaultState();
 /* ===================== KONEKSI SUPABASE ===================== */
-/* Isi 2 baris ini supaya semua perangkat langsung terhubung.
-   Kalau dibiarkan kosong, web akan menanyakannya sekali di layar Setup. */
+/* Isi 2 baris ini supaya semua perangkat langsung ke halaman login (tanpa layar Setup). */
 const SUPA_URL = 'https://ltzjqofmggmohmwmusqh.supabase.co';
 const SUPA_KEY = 'sb_publishable_sbWAlEuiqIJyNPmDEoa2Fw_3b3KRnI1';
+const WARGA_DOMAIN = 'kas03.com';   // akun warga: kode_rumah@kas03.com (mis. g701@kas03.com)
 const CFG_KEY='kasRT03_cfg';
-let sb=null, REV=0, _sync=null, LOADED=false;
+let sb=null, REV=0, _sync=null, LOADED=false, ROLE=null, ME=null, CUR_URL='', CUR_KEY='';
+let PUB=null, WROW=null, WPAGE='home', WY=null, WKM='', LAST_CREATED=[];
 function setSync(t){const e=$('#syncStat');if(e)e.textContent=t}
-function save(){S.meta.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(S));renderAll();
+function logAct(a){S.log=S.log||[];S.log.unshift({t:new Date().toISOString(),by:ME?.email||'',a});if(S.log.length>500)S.log.length=500}
+function akunDefault(b){const m=String(b||'').trim().match(/^([A-Za-z]+)\s*(\d+)\s*\/\s*(\d+)\s*([A-Za-z]*)$/);
+  if(!m)return String(b||'').toLowerCase().replace(/[^a-z0-9]/g,'');return (m[1]+m[2]+m[3].padStart(2,'0')+m[4]).toLowerCase()}
+const akunOf=h=>String(h.akun||akunDefault(h.blok)).toLowerCase();
+const akunEmail=h=>akunOf(h)+'@'+WARGA_DOMAIN;
+const fmtWaktu=t=>t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+function waLink(no,txt){const hp=String(no||'').replace(/\D/g,'').replace(/^0/,'62');return hp?`https://wa.me/${hp}?text=${encodeURIComponent(txt)}`:''}
+
+/* ---------- SIMPAN (admin saja) ---------- */
+function save(){
+  if(ROLE!=='admin'){toast('👁️ Mode lihat saja — perubahan tidak disimpan');return}
+  S.meta.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(S));renderAll();
   if(!LOADED)return;setSync('⏳ Menyimpan...');clearTimeout(_sync);_sync=setTimeout(pushRemote,700)}
 async function pushRemote(){
   try{
@@ -380,45 +467,255 @@ async function pushRemote(){
     const {error}=await sb.from('kas_state').upsert({id:1,data:S,rev:nr,updated_at:new Date().toISOString()});
     if(error)throw error;
     REV=nr;setSync('☁️ Tersimpan '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));
+    await publishAll(true);
   }catch(err){console.error(err);setSync('⚠️ Belum tersimpan ke server');toast('⚠️ Gagal simpan ke server: '+(err.message||err)+'. Data aman di perangkat ini, coba simpan lagi.')}
 }
-async function loadState(){
-  $('#loadBox').style.display='block';$('#loginBox').style.display='none';$('#authBg').style.display='flex';$('#loadMsg').textContent='Mengambil data kas...';
-  const {data,error}=await sb.from('kas_state').select('data,rev').eq('id',1).maybeSingle();
-  if(error){$('#loadMsg').innerHTML='❌ Gagal ambil data: '+esc(error.message)+'<br><br>Cek apakah tabel <b>kas_state</b> sudah dibuat (SQL Editor) dan project Supabase tidak sedang di-pause.';return}
-  if(data){S=data.data;REV=data.rev||0}
-  else{ // server masih kosong → upload data yang ada di perangkat ini
-    const {error:e2}=await sb.from('kas_state').insert({id:1,data:S,rev:1});
-    if(e2){$('#loadMsg').textContent='❌ Gagal inisialisasi: '+e2.message;return}
-    REV=1;setTimeout(()=>toast('ℹ️ Server masih kosong, data awal sudah diupload. Kalau punya backup .json, pakai Pengaturan → Restore.'),600);
-  }
-  localStorage.setItem(KEY,JSON.stringify(S));LOADED=true;
-  $('#authBg').style.display='none';setSync('☁️ Tersinkron');
-  resetMasukForm();resetKeluarForm();go(PAGE||'dash');
+
+/* ---------- PUBLIKASI DATA UNTUK WARGA ---------- */
+function buildPublic(){
+  const years={};
+  yearsAvailable().forEach(y=>{
+    const r=rekapTahun(y),cm=Math.max(0,bulanBerjalan(y));
+    const st=S.houses.map(h=>iuranHouse(h,y,cm));const c={ok:0,warn:0,bad:0,none:0};st.forEach(s=>c[s.status]++);
+    const kat={};S.keluar.filter(t=>yOf(t.tgl)===y).forEach(t=>kat[t.kategori]=(kat[t.kategori]||0)+ +t.jumlah);
+    years[y]={rekap:r.map(x=>({awal:x.awal,masuk:x.masuk,keluar:x.keluar,akhir:x.akhir})),status:c,lunas12:st.filter(s=>s.cover>=12).length,
+      nRumah:S.houses.length,asOf:cm,kat,
+      keluar:S.keluar.filter(t=>yOf(t.tgl)===y).sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,kategori:t.kategori,uraian:t.uraian,jumlah:+t.jumlah,penerima:t.penerima||''}))};
+  });
+  const s=S.settings;
+  return {nama:s.nama,bendahara:s.bendahara,ketua:s.ketua,rekening:s.rekening,wa:s.waBendahara||'',updated:S.meta.updated||new Date().toISOString(),years};
 }
-function showLogin(msg){$('#authBg').style.display='flex';$('#loadBox').style.display='none';$('#setupBox').style.display='none';$('#loginBox').style.display='block';$('#lgMsg').textContent=msg||'';$('#lgEmail').focus()}
-async function logout(){if(!confirm('Keluar dari aplikasi?'))return;LOADED=false;await sb.auth.signOut();location.reload()}
+function buildWargaRows(){
+  const seen=new Set(),rows=[],now=new Date().toISOString();
+  S.houses.forEach(h=>{const ak=akunOf(h);if(!ak||seen.has(ak))return;seen.add(ak);
+    rows.push({akun:ak,updated_at:now,data:{blok:h.blok,nama:h.nama,tarif:+h.tarif||0,status:h.status,
+      tx:S.masuk.filter(t=>t.houseId===h.id&&t.kategori==='Iuran Warga').sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,jumlah:+t.jumlah,metode:t.metode||'',ket:t.ket||''}))}})});
+  return rows;
+}
+async function publishAll(silent){
+  if(ROLE!=='admin')return;
+  try{
+    const {error:e1}=await sb.from('kas_public').upsert({id:1,data:buildPublic(),updated_at:new Date().toISOString()});if(e1)throw e1;
+    const rows=buildWargaRows();
+    if(rows.length){
+      const {error:e2}=await sb.from('kas_warga').upsert(rows);if(e2)throw e2;
+      const {error:e3}=await sb.from('kas_warga').delete().not('akun','in','('+rows.map(r=>r.akun).join(',')+')');if(e3)throw e3;
+    }
+    if(!silent)toast('📡 Data untuk warga sudah diperbarui');
+  }catch(err){console.error(err);toast('⚠️ Gagal update data warga: '+(err.message||err))}
+}
+
+/* ---------- LOGIN & ROLE ---------- */
+function showLoad(msg){$('#authBg').style.display='flex';$('#loadBox').style.display='block';$('#loginBox').style.display='none';$('#setupBox').style.display='none';$('#loadMsg').innerHTML=msg}
+function showLogin(msg){$('#authBg').style.display='flex';$('#loadBox').style.display='none';$('#setupBox').style.display='none';$('#loginBox').style.display='block';$('#lgMsg').textContent=msg||''}
+async function afterLogin(){
+  showLoad('Memeriksa hak akses...');
+  const {data:u}=await sb.auth.getUser();ME=u?.user||null;
+  if(!ME)return showLogin('Sesi berakhir, silakan login lagi');
+  const {data:r,error}=await sb.rpc('my_role');
+  if(error){showLoad('❌ Gagal cek hak akses: '+esc(error.message)+'<br><br>Admin: pastikan <b>setup_supabase_v2.sql</b> sudah dijalankan di SQL Editor.<br><br><button class="btn sec" onclick="logout(true)">Logout</button>');return}
+  ROLE=r||'warga';
+  document.body.classList.toggle('ro',ROLE==='pengurus');
+  if(ROLE==='warga')return loadWarga();
+  return loadState();
+}
+async function loadState(){
+  showLoad('Mengambil data kas...');
+  const {data,error}=await sb.from('kas_state').select('data,rev').eq('id',1).maybeSingle();
+  if(error){showLoad('❌ Gagal ambil data: '+esc(error.message)+'<br><br>Cek apakah project Supabase sedang di-pause.');return}
+  if(data){S=data.data;REV=data.rev||0}
+  else if(ROLE==='admin'){
+    try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.houses)S=c}catch(e){}
+    const {error:e2}=await sb.from('kas_state').insert({id:1,data:S,rev:1});
+    if(e2){showLoad('❌ Gagal inisialisasi: '+esc(e2.message));return}
+    REV=1;
+  }else{showLoad('ℹ️ Data kas belum tersedia. Hubungi admin.<br><br><button class="btn sec" onclick="logout(true)">Logout</button>');return}
+  S.meta=S.meta||{};
+  if(ROLE==='admin')localStorage.setItem(KEY,JSON.stringify(S));
+  LOADED=true;
+  $('#authBg').style.display='none';$('#wargaApp').style.display='none';document.querySelector('.app').style.display='';
+  setSync('☁️ Tersinkron');
+  resetMasukForm();resetKeluarForm();go(PAGE||'dash');buildMnav();
+  if(ROLE==='admin')publishAll(true);else toast('👁️ Mode Pengurus: bisa lihat & export, tidak bisa mengubah data');
+}
+function buildMnav(){
+  const short={dash:'Dashboard',masuk:'Masuk',keluar:'Keluar',iuran:'Iuran',warga:'Warga',laporan:'Laporan',setting:'Setting',log:'Riwayat',akun:'Akun'};
+  const all=[...document.querySelectorAll('#nav button')];
+  $('#mnav').innerHTML=all.map((b,i)=>{if(getComputedStyle(b).display==='none')return '';const ic=b.querySelector('.ic')?.textContent||'';
+    const lb=b.dataset.p?short[b.dataset.p]:(/logout/i.test(b.textContent)?'Logout':'Password');
+    return `<button ${b.dataset.p?`data-p="${b.dataset.p}"`:''} data-i="${i}">${ic}<span>${lb}</span></button>`}).join('');
+  $('#mnav').querySelectorAll('button').forEach(m=>m.onclick=()=>all[+m.dataset.i].click());
+  document.querySelectorAll('#mnav button[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===PAGE));
+}
+async function logout(force){
+  if(!force&&!confirm('Keluar dari aplikasi?'))return;
+  LOADED=false;if(ROLE!=='admin')localStorage.removeItem(KEY);
+  await sb.auth.signOut();location.reload()}
 async function initAuth(){
   if(!window.supabase){$('#loadMsg').textContent='❌ Library Supabase gagal dimuat. Cek koneksi internet lalu refresh.';return}
   let cfg={};try{cfg=JSON.parse(localStorage.getItem(CFG_KEY))||{}}catch(e){}
-  const url=SUPA_URL||cfg.url, key=SUPA_KEY||cfg.key;
-  if(!url||!key){$('#loadBox').style.display='none';$('#setupBox').style.display='block';return}
-  sb=supabase.createClient(url,key);
+  CUR_URL=SUPA_URL||cfg.url;CUR_KEY=SUPA_KEY||cfg.key;
+  if(!CUR_URL||!CUR_KEY){$('#loadBox').style.display='none';$('#setupBox').style.display='block';return}
+  sb=supabase.createClient(CUR_URL,CUR_KEY);
   const {data}=await sb.auth.getSession();
-  if(data.session)loadState();else showLogin();
+  if(data.session)afterLogin();else showLogin();
 }
 $('#cfgBtn').onclick=()=>{const url=$('#cfgUrl').value.trim().replace(/\/+$/,''),key=$('#cfgKey').value.trim();
   if(!/^https:\/\/.+\.supabase\.co$/.test(url))return $('#cfgMsg').textContent='Format URL harus https://xxxx.supabase.co';
-  if(key.length<30)return $('#cfgMsg').textContent='anon key tidak valid';
+  if(key.length<30)return $('#cfgMsg').textContent='Key tidak valid';
   localStorage.setItem(CFG_KEY,JSON.stringify({url,key}));$('#setupBox').style.display='none';$('#loadBox').style.display='block';initAuth()};
-$('#cfgReset').onclick=e=>{e.preventDefault();if(SUPA_URL){alert('Koneksi diatur langsung di kode (SUPA_URL).');return}localStorage.removeItem(CFG_KEY);location.reload()};
-async function doLogin(){const email=$('#lgEmail').value.trim(),password=$('#lgPass').value;
-  if(!email||!password)return $('#lgMsg').textContent='Email dan password wajib diisi';
+$('#cfgReset').onclick=e=>{e.preventDefault();if(SUPA_URL){alert('Koneksi sudah diatur langsung di kode (SUPA_URL).');return}localStorage.removeItem(CFG_KEY);location.reload()};
+async function doLogin(){
+  let email=$('#lgEmail').value.trim().toLowerCase();const password=$('#lgPass').value;
+  if(!email||!password)return $('#lgMsg').textContent='Email/kode rumah dan password wajib diisi';
+  if(!email.includes('@'))email=email.replace(/[^a-z0-9]/g,'')+'@'+WARGA_DOMAIN;   // g701 / G7-01 → g701@kas03.com
   $('#lgBtn').disabled=true;$('#lgBtn').textContent='Memeriksa...';
   const {error}=await sb.auth.signInWithPassword({email,password});
   $('#lgBtn').disabled=false;$('#lgBtn').textContent='Masuk';
-  if(error)$('#lgMsg').textContent=/Invalid login/i.test(error.message)?'Email atau password salah':error.message;else loadState()}
+  if(error)$('#lgMsg').textContent=/Invalid login/i.test(error.message)?'Email/kode atau password salah':/not confirmed/i.test(error.message)?'Akun belum dikonfirmasi, hubungi bendahara':error.message;
+  else afterLogin()}
 $('#lgBtn').onclick=doLogin;$('#lgPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function gantiPassword(){
+  modal(`<h3>🔑 Ganti Password</h3><div class="muted small">${esc(ME?.email||'')}</div>
+   <label>Password baru (min. 6 karakter)</label><input id="gpA" type="password" autocomplete="new-password">
+   <label>Ulangi password baru</label><input id="gpB" type="password" autocomplete="new-password">
+   <div class="btn-row"><button class="btn" id="gpSave">💾 Simpan</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>`);
+  $('#gpSave').onclick=async()=>{const a=$('#gpA').value,b=$('#gpB').value;
+    if(a.length<6)return toast('⚠️ Minimal 6 karakter');if(a!==b)return toast('⚠️ Kedua password tidak sama');
+    $('#gpSave').disabled=true;const {error}=await sb.auth.updateUser({password:a});$('#gpSave').disabled=false;
+    if(error)return toast('⚠️ '+(/different from the old/i.test(error.message)?'Password baru harus beda dari yang lama':error.message));
+    closeModal();toast('✅ Password berhasil diganti')}}
+
+/* ---------- PENGURUS: tanya admin ---------- */
+function askAdmin(tp,id){const t=(tp==='m'?S.masuk:S.keluar).find(x=>x.id===id);if(!t)return;
+  const txt=`Halo ${S.settings.bendahara||'Bendahara'}, saya ingin konfirmasi transaksi kas RT 03:\n• ${tp==='m'?'Uang masuk':'Uang keluar'} ${fmtTgl(t.tgl)}\n• ${tp==='m'?(t.houseId?hLabel(houseById(t.houseId)):t.kategori):t.uraian}\n• Jumlah: ${rp(t.jumlah)}\n\nPertanyaan: `;
+  const l=waLink(S.settings.waBendahara,txt);
+  modal(`<h3>❓ Tanya Admin</h3><pre class="wa" id="waTxt">${esc(txt)}</pre><div class="btn-row">${l?`<a class="btn ok" target="_blank" href="${l}">Buka WhatsApp</a>`:''}<button class="btn sec" onclick="copyTxt('waTxt')">📋 Salin</button><button class="btn ghost" onclick="closeModal()">Tutup</button></div>${l?'':'<div class="muted small" style="margin-top:8px">No. WA bendahara belum diisi admin di Pengaturan.</div>'}`)}
+
+/* ---------- RIWAYAT ---------- */
+function rLog(){const q=($('#lgQ').value||'').toLowerCase();const L=(S.log||[]).filter(x=>!q||(x.a+' '+x.by).toLowerCase().includes(q));
+  $('#tblLog').innerHTML=`<thead><tr><th>Waktu</th><th>Oleh</th><th>Aktivitas</th></tr></thead><tbody>`+(L.map(x=>`<tr><td style="white-space:nowrap">${new Date(x.t).toLocaleString('id-ID')}</td><td class="small">${esc(x.by)}</td><td>${esc(x.a)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Belum ada aktivitas tercatat (pencatatan dimulai sejak versi ini).</td></tr>')+'</tbody>'}
+$('#lgQ').addEventListener('input',rLog);
+
+/* ---------- AKUN WARGA (admin) ---------- */
+function rAkun(){const q=($('#akQ').value||'').toLowerCase();
+  $('#akInfo').innerHTML=`Login warga: <b>kode rumah@${WARGA_DOMAIN}</b> — warga cukup ketik kode rumahnya, mis. <b>${esc(S.houses[0]?akunOf(S.houses[0]):'g701')}</b>. Kode bisa diubah di <b>Data Warga → ✏️</b>. Warga hanya bisa melihat Dashboard, Uang Keluar, dan iuran rumahnya sendiri.`;
+  const rows=S.houses.filter(h=>!q||(h.blok+' '+h.nama+' '+akunOf(h)).toLowerCase().includes(q));
+  const n=S.houses.filter(h=>h.akunDibuat).length;
+  $('#tblAkun').innerHTML=`<thead><tr><th>No</th><th>Blok</th><th>Nama</th><th>Email Login</th><th>Status</th><th></th></tr></thead><tbody>`+
+   rows.map(h=>`<tr><td>${S.houses.indexOf(h)+1}</td><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}</td><td>${esc(akunEmail(h))}</td><td>${h.akunDibuat?badge('ok','Sudah dibuat'):badge('none','Belum')}</td>
+   <td style="white-space:nowrap"><button class="btn ghost" title="Tandai sudah/belum dibuat" onclick="toggleAkun('${h.id}')">${h.akunDibuat?'↩️':'✔️'}</button><button class="btn ghost" title="Teks info login" onclick="waLogin('${h.id}')">💬</button></td></tr>`).join('')+
+   `</tbody><tfoot><tr><td colspan="6">${n} dari ${S.houses.length} rumah sudah punya akun</td></tr></tfoot>`}
+$('#akQ').addEventListener('input',rAkun);
+function toggleAkun(id){const h=houseById(id);h.akunDibuat=!h.akunDibuat;logAct('Tandai akun '+akunEmail(h)+(h.akunDibuat?' sudah':' belum')+' dibuat');save()}
+function loginText(h,pw){return `Halo Bapak/Ibu ${h.nama} (${h.blok}) 🙏\n\nSekarang laporan kas ${S.settings.nama} bisa dilihat online:\n🌐 ${location.origin}\n\nLogin:\n• Kode rumah: *${akunOf(h)}*\n• Password: ${pw?'*'+pw+'*':'(dikirim terpisah oleh bendahara)'}\n\nDi sana Bapak/Ibu bisa melihat saldo kas, rincian pengeluaran, dan catatan iuran rumah sendiri. Setelah login, mohon ganti password lewat menu *Akun*.\n\nSalam,\n${S.settings.bendahara||'Bendahara'} – Bendahara RT 03`}
+function waLogin(id,pw){const h=houseById(id),txt=loginText(h,pw),l=waLink(h.hp,txt);
+  modal(`<h3>💬 Info Login — ${esc(h.blok)}</h3><pre class="wa" id="waTxt">${esc(txt)}</pre><div class="btn-row"><button class="btn" onclick="copyTxt('waTxt')">📋 Salin</button>${l?`<a class="btn ok" target="_blank" href="${l}">Kirim WhatsApp</a>`:''}${pw?`<button class="btn sec" onclick="showCreated(LAST_CREATED,[],'')">← Kembali ke daftar</button>`:''}<button class="btn ghost" onclick="closeModal()">Tutup</button></div>`)}
+$('#akExport').onclick=()=>buildXlsx([{name:'Akun Warga',rows:[[{v:'DAFTAR AKUN LOGIN WARGA',s:1}],[{v:location.origin,s:7}],[],[H_('No'),H_('Blok'),H_('Nama'),H_('Kode Login'),H_('Email Login'),H_('Status Akun')],
+  ...S.houses.map((h,i)=>[C_(i+1),T_(h.blok),T_(h.nama),T_(akunOf(h)),T_(akunEmail(h)),T_(h.akunDibuat?'Sudah dibuat':'Belum')])],cols:[5,10,30,12,24,14],freeze:4}],'Daftar Akun Warga RT03.xlsx');
+$('#akPublish').onclick=()=>publishAll(false);
+function genPw(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';crypto.getRandomValues(new Uint32Array(8)).forEach(x=>s+=a[x%a.length]);return s}
+$('#akBulk').onclick=async()=>{
+  const todo=S.houses.filter(h=>!h.akunDibuat&&h.status!=='Kosong');
+  if(!todo.length)return toast('✅ Semua rumah sudah punya akun');
+  if(!confirm(`Buat ${todo.length} akun warga sekarang?\n\nSEBELUMNYA di Supabase → Authentication → Sign In / Providers:\n1. "Allow new users to sign up" = ON (sementara)\n2. "Confirm email" = OFF\n\nSetelah selesai, MATIKAN lagi "Allow new users to sign up".`))return;
+  const tmp=supabase.createClient(CUR_URL,CUR_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'kas-signup-tmp'}});
+  const created=[],skipped=[];let stop='';const btn=$('#akBulk');btn.disabled=true;
+  for(let i=0;i<todo.length;i++){const h=todo[i];btn.textContent=`⏳ ${i+1}/${todo.length} · ${h.blok}`;
+    const pw=genPw();const {data,error}=await tmp.auth.signUp({email:akunEmail(h),password:pw});
+    if(error){const m=error.message||'';
+      if(/already|registered|exists/i.test(m)){h.akunDibuat=true;skipped.push(h.blok);continue}
+      if(/not allowed|disabled/i.test(m)){stop='Pendaftaran masih dimatikan. Nyalakan dulu "Allow new users to sign up" di Supabase, lalu klik tombol ini lagi.';break}
+      if(/rate limit|too many|429/i.test(m)){stop=/email/i.test(m)?'Supabase mencoba mengirim email konfirmasi. Matikan "Confirm email" di Supabase, lalu klik tombol ini lagi.':'Batas pembuatan akun tercapai (rate limit Supabase). Tunggu ±5 menit lalu klik tombol ini lagi — rumah yang sudah dibuat otomatis dilewati.';break}
+      stop='Error di '+h.blok+': '+m;break}
+    if(data?.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){h.akunDibuat=true;skipped.push(h.blok);continue}
+    h.akunDibuat=true;created.push({id:h.id,blok:h.blok,nama:h.nama,email:akunEmail(h),kode:akunOf(h),pw,needConfirm:!data?.session});
+    await new Promise(r=>setTimeout(r,350));
+  }
+  btn.disabled=false;btn.textContent='🔐 Buat Akun Otomatis (yang belum)';
+  if(created.length||skipped.length){logAct(`Buat ${created.length} akun warga`+(skipped.length?` (${skipped.length} sudah ada)`:''));save()}
+  LAST_CREATED=created;if(created.length)exportCreated();
+  showCreated(created,skipped,stop)};
+function exportCreated(){buildXlsx([{name:'Password Awal',rows:[[{v:'AKUN WARGA BARU — RAHASIA',s:1}],[{v:'Bagikan ke masing-masing warga, lalu simpan file ini dengan aman. '+location.origin,s:7}],[],
+  [H_('Blok'),H_('Nama'),H_('Kode Login'),H_('Email Login'),H_('Password Awal')],...LAST_CREATED.map(c=>[T_(c.blok),T_(c.nama),T_(c.kode),T_(c.email),T_(c.pw)])],cols:[10,30,12,24,16],freeze:4}],`Akun Warga Baru ${todayStr()}.xlsx`)}
+function showCreated(created,skipped,stop){const nc=created.some(c=>c.needConfirm);
+  modal(`<h3>🔐 Hasil Pembuatan Akun</h3>
+   ${stop?`<div class="alert bad">${esc(stop)}</div>`:''}
+   ${nc?`<div class="alert warn">Akun terbuat tapi <b>belum terkonfirmasi</b> (Confirm email masih ON). Jalankan bagian "KONFIRMASI AKUN WARGA" di file SQL v2.</div>`:''}
+   <div class="sum-line"><span>Akun baru dibuat</span><b>${created.length}</b></div><div class="sum-line"><span>Sudah ada sebelumnya</span><b>${skipped.length}</b></div>
+   ${created.length?`<div class="alert ok" style="margin-top:10px">📥 Excel berisi password awal sudah terunduh. <b>Password tidak disimpan di sistem</b>, simpan file itu baik-baik.</div>
+   <div class="tbl-wrap" style="max-height:300px"><table><thead><tr><th>Blok</th><th>Kode</th><th>Password</th><th></th></tr></thead><tbody>${created.map(c=>`<tr><td><b>${esc(c.blok)}</b></td><td>${esc(c.kode)}</td><td><code>${esc(c.pw)}</code></td><td><button class="btn ghost" title="Kirim info login" onclick="waLogin('${c.id}','${c.pw}')">💬</button></td></tr>`).join('')}</tbody></table></div>`:''}
+   <div class="btn-row">${created.length?'<button class="btn sec" onclick="exportCreated()">📥 Download ulang Excel</button>':''}<button class="btn ghost" onclick="closeModal()">Tutup</button></div>
+   <div class="small muted" style="margin-top:8px">⚠️ Jangan lupa MATIKAN lagi <b>Allow new users to sign up</b> di Supabase.</div>`)}
+
+/* ===================== HALAMAN WARGA ===================== */
+async function loadWarga(){
+  showLoad('Mengambil data kas...');
+  const [p,w]=await Promise.all([sb.from('kas_public').select('data').eq('id',1).maybeSingle(),sb.from('kas_warga').select('akun,data')]);
+  if(p.error||w.error){showLoad('❌ Gagal ambil data: '+esc((p.error||w.error).message)+'<br><br><button class="btn sec" onclick="logout(true)">Logout</button>');return}
+  if(!p.data){showLoad('ℹ️ Data kas belum dipublikasikan oleh bendahara. Coba lagi nanti.<br><br><button class="btn sec" onclick="logout(true)">Logout</button>');return}
+  PUB=p.data.data;const ak=(ME.email||'').split('@')[0];WROW=(w.data||[]).find(r=>r.akun===ak)||null;
+  const ys=Object.keys(PUB.years).map(Number).sort();const cy=new Date().getFullYear();WY=ys.includes(cy)?cy:ys[ys.length-1];
+  $('#wYear').innerHTML=ys.map(y=>`<option ${y===WY?'selected':''}>${y}</option>`).join('');
+  $('#authBg').style.display='none';document.querySelector('.app').style.display='none';$('#mnav').style.display='none';$('#wargaApp').style.display='block';
+  $('#wNama').textContent='💰 Kas RT 03 · RW 24';$('#wSub').textContent=WROW?WROW.data.blok+' · '+WROW.data.nama:ME.email;
+  wGo(WPAGE);
+}
+document.querySelectorAll('.w-nav button').forEach(b=>b.onclick=()=>wGo(b.dataset.w));
+$('#wYear').onchange=e=>{WY=+e.target.value;WKM='';wGo(WPAGE)};
+function wGo(p){WPAGE=p;document.querySelectorAll('.w-nav button').forEach(b=>b.classList.toggle('active',b.dataset.w===p));
+  ({home:wHome,keluar:wKeluar,iuran:wIuran,akun:wAkun})[p]();window.scrollTo(0,0)}
+function myIuran(y){if(!WROW)return null;const d=WROW.data,grid=Array(12).fill(0);
+  d.tx.forEach(t=>{if(yOf(t.tgl)===y)grid[mOf(t.tgl)]+=+t.jumlah});
+  return {...iuranCalc(grid,d.tarif,y,Math.max(0,bulanBerjalan(y))),tx:d.tx.filter(t=>yOf(t.tgl)===y)}}
+function wHome(){
+  const D=PUB.years[WY],r=D.rekap,cy=new Date().getFullYear(),cm=WY===cy?new Date().getMonth():(WY<cy?11:0);
+  const mx=Math.max(1,...r.map(x=>Math.max(x.masuk,x.keluar))),me=myIuran(WY);
+  const tot=D.nRumah-D.status.none,lancar=D.status.ok;
+  const kat=Object.entries(D.kat).sort((a,b)=>b[1]-a[1]);
+  $('#wMain').innerHTML=`
+  <div class="w-card w-hero"><div class="lbl">Saldo Kas ${WY===cy?'Saat Ini':'Akhir '+WY}</div><div class="big">${rp(r[11].akhir)}</div><div class="lbl">Saldo awal ${WY}: ${rp(r[0].awal)}<br>Diperbarui ${fmtWaktu(PUB.updated)}</div></div>
+  <div class="w-2" style="margin-bottom:12px"><div class="w-mini"><div class="lbl">Masuk ${BULAN[cm]}</div><div class="v amt-in">${rp(r[cm].masuk)}</div></div><div class="w-mini"><div class="lbl">Keluar ${BULAN[cm]}</div><div class="v amt-out">${rp(r[cm].keluar)}</div></div></div>
+  ${me?`<div class="w-card" onclick="wGo('iuran')" style="cursor:pointer"><h4>🧾 Iuran Rumah ${esc(WROW.data.blok)}</h4>${badge(me.status,me.label)} <span class="small muted">Lunas s.d. <b>${me.lunasSd}</b></span>${me.tunggakan?`<div style="margin-top:8px;color:var(--bad)">Kekurangan: <b>${rp(me.tunggakan)}</b></div>`:''}<div class="small" style="margin-top:8px;color:var(--pri)">Lihat detail →</div></div>`:''}
+  <div class="w-card"><h4>📊 Arus Kas ${WY}</h4><div class="w-bars">${r.map((x,i)=>`<div><span><i style="height:${Math.round(x.masuk/mx*100)}px;background:#1f8a4c"></i><i style="height:${Math.round(x.keluar/mx*100)}px;background:#c0392b"></i></span><small>${BLN[i]}</small></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:#1f8a4c"></i>Masuk</span><span><i style="background:#c0392b"></i>Keluar</span></div></div>
+  <div class="w-card"><h4>🏠 Kepatuhan Iuran Warga</h4><div style="display:flex;justify-content:space-between"><span>Rumah lancar s.d. ${BULAN[D.asOf]}</span><b>${lancar} / ${tot}</b></div><div class="bar"><div style="width:${tot?lancar/tot*100:0}%;background:#1f8a4c"></div></div><div class="small muted" style="margin-top:6px">${D.lunas12} rumah sudah lunas 1 tahun penuh — terima kasih 🙏</div></div>
+  <div class="w-card"><h4>💸 Pengeluaran per Kategori ${WY}</h4>${kat.map(([k,v])=>`<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(k)}</span><b>${rp(v)}</b></div><div class="bar"><div style="width:${v/kat[0][1]*100}%"></div></div></div>`).join('')||'<div class="muted">Belum ada pengeluaran.</div>'}
+    <button class="btn sec sm" onclick="wGo('keluar')">Lihat rincian →</button></div>`;
+}
+function wKeluar(){
+  const D=PUB.years[WY],list=D.keluar.filter(t=>WKM===''||mOf(t.tgl)===+WKM);
+  const months=[...new Set(D.keluar.map(t=>mOf(t.tgl)))].sort((a,b)=>b-a);
+  const tot=list.reduce((a,t)=>a+t.jumlah,0),by={};list.forEach(t=>(by[mOf(t.tgl)]=by[mOf(t.tgl)]||[]).push(t));
+  $('#wMain').innerHTML=`<div class="w-card"><h4>📤 Rincian Uang Keluar ${WY}</h4>
+   <div class="w-chips"><span class="chip ${WKM===''?'on':''}" onclick="WKM='';wKeluar()">Semua</span>${months.map(m=>`<span class="chip ${WKM===String(m)?'on':''}" onclick="WKM='${m}';wKeluar()">${BULAN[m]}</span>`).join('')}</div>
+   <div class="w-2"><div class="w-mini"><div class="lbl">Total keluar</div><div class="v amt-out">${rp(tot)}</div></div><div class="w-mini"><div class="lbl">Jumlah transaksi</div><div class="v">${list.length}</div></div></div></div>
+   ${Object.keys(by).sort((a,b)=>b-a).map(m=>`<div class="w-card"><div class="w-month-h"><span>${BULAN[m]} ${WY}</span><span>${rp(by[m].reduce((a,t)=>a+t.jumlah,0))}</span></div>
+     ${by[m].map(t=>`<div class="w-item"><div><div class="t">${esc(t.uraian)}</div><div class="s">${fmtTgl(t.tgl)} · ${esc(t.kategori)}${t.penerima?' · ke '+esc(t.penerima):''}</div></div><div class="amt-out" style="white-space:nowrap">${rp(t.jumlah)}</div></div>`).join('')}</div>`).join('')||'<div class="w-card muted">Belum ada pengeluaran.</div>'}`;
+}
+function wIuran(){
+  if(!WROW){$('#wMain').innerHTML=`<div class="w-card"><h4>ℹ️ Akun belum terhubung ke rumah</h4><div class="small">Akun <b>${esc(ME.email)}</b> belum terhubung ke data rumah mana pun. Silakan hubungi bendahara.</div><div class="small muted" style="margin-top:8px">Catatan: kalau ini akun pengurus/admin, email ini perlu didaftarkan di tabel <b>app_roles</b>.</div></div>`;return}
+  const d=WROW.data,s=myIuran(WY),cm=Math.max(0,bulanBerjalan(WY));
+  const cov=s.tarif?Math.min(12,Math.floor(s.totalAll/s.tarif)):0;
+  const l=waLink(PUB.wa,`Halo ${PUB.bendahara||'Bendahara'}, saya ${d.nama} (${d.blok}) sudah membayar iuran kas RT 03 sebesar Rp ... untuk bulan ... ${WY}. Bukti transfer saya lampirkan. Terima kasih 🙏`);
+  $('#wMain').innerHTML=`<div class="w-card w-hero"><div class="lbl">Rumah ${esc(d.blok)}</div><div class="big" style="font-size:22px">${esc(d.nama)}</div><div class="lbl">Tarif iuran ${rp(d.tarif)}/bulan</div></div>
+  ${s.tarif?`<div class="w-2" style="margin-bottom:12px"><div class="w-mini"><div class="lbl">Sudah bayar ${WY}</div><div class="v amt-in">${rp(s.totalAll)}</div></div><div class="w-mini"><div class="lbl">Kekurangan s.d. ${BLN[cm]}</div><div class="v" style="color:${s.tunggakan?'var(--bad)':'var(--ok)'}">${s.tunggakan?rp(s.tunggakan):'Lunas ✔'}</div></div></div>
+  <div class="w-card"><h4>📅 Status per Bulan ${WY}</h4><div class="w-months">${BLN.map((b,i)=>`<div class="${i<cov?'c':i<=cm?'d':'f'}">${b}<br>${i<cov?'✔':i<=cm?'belum':'—'}</div>`).join('')}</div>
+   <div class="small muted" style="margin-top:10px">Hijau ✔ = sudah tertutup pembayaran · merah = belum dibayar · abu-abu = bulan berikutnya.<br>Sisa iuran s.d. Desember: <b>${rp(s.sisaSetahun)}</b></div></div>`
+  :`<div class="w-card">Rumah ini tidak dikenakan iuran bulanan.</div>`}
+  <div class="w-card"><h4>🧾 Riwayat Pembayaran ${WY}</h4>${s.tx.slice().reverse().map(t=>`<div class="w-item"><div><div class="t">${fmtTgl(t.tgl)}</div><div class="s">${esc(t.metode)}${t.ket?' · '+esc(t.ket):''}</div></div><div class="amt-in">${rp(t.jumlah)}</div></div>`).join('')||'<div class="muted">Belum ada pembayaran tercatat.</div>'}</div>
+  <div class="w-card"><h4>💳 Cara Bayar</h4><div class="small">${PUB.rekening?'Transfer ke <b>'+esc(PUB.rekening)+'</b> atau tunai ke Bendahara.':'Pembayaran dapat diserahkan ke Bendahara RT.'}</div>
+   <div class="btn-row">${l?`<a class="btn ok" target="_blank" href="${l}">💬 Konfirmasi via WhatsApp</a>`:''}${PUB.rekening?`<button class="btn sec" onclick="navigator.clipboard&&navigator.clipboard.writeText(PUB.rekening).then(()=>toast('📋 No. rekening disalin'))">📋 Salin Rekening</button>`:''}</div>
+   <div class="small muted" style="margin-top:8px">Catatan dicatat oleh bendahara. Kalau ada perbedaan, silakan hubungi bendahara.</div></div>`;
+}
+function wAkun(){
+  $('#wMain').innerHTML=`<div class="w-card"><h4>👤 Akun Saya</h4><div class="w-item"><span>Login</span><b>${esc(ME.email)}</b></div>${WROW?`<div class="w-item"><span>Rumah</span><b>${esc(WROW.data.blok)}</b></div>`:''}
+   <div class="btn-row"><button class="btn" onclick="gantiPassword()">🔑 Ganti Password</button><button class="btn sec" onclick="logout()">🚪 Logout</button></div></div>
+  <div class="w-card"><h4>📞 Kontak Bendahara</h4><div>${esc(PUB.bendahara||'-')}</div>${PUB.wa?`<div class="btn-row"><a class="btn ok" target="_blank" href="${waLink(PUB.wa,'Halo '+(PUB.bendahara||'Bendahara')+', saya '+(WROW?WROW.data.nama+' ('+WROW.data.blok+')':'')+' ingin bertanya soal kas RT 03.')}">💬 Chat WhatsApp</a></div>`:''}</div>
+  <div class="w-card small muted">Data terakhir diperbarui bendahara: ${fmtWaktu(PUB.updated)}.<br>Tips: tambahkan web ini ke layar utama HP lewat menu browser ⋮ → <b>Tambahkan ke layar utama</b>.</div>`;
+}
+
 function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
 function modal(html){$('#modal').innerHTML=html;$('#modalBg').classList.add('show')}
 function closeModal(){$('#modalBg').classList.remove('show')}
@@ -455,13 +752,11 @@ function rekapTahun(y,depth=0){
   return out;
 }
 function bulanBerjalan(y){const d=new Date();if(y<d.getFullYear())return 11;if(y>d.getFullYear())return -1;return d.getMonth()}
-function iuranHouse(h,y,uptoM){ // uptoM = index bulan acuan (0..11)
+function iuranCalc(grid,tarif,y,uptoM){
   if(uptoM===undefined)uptoM=bulanBerjalan(y);
-  const grid=Array(12).fill(0);
-  S.masuk.forEach(t=>{if(t.houseId===h.id&&t.kategori==='Iuran Warga'&&yOf(t.tgl)===y)grid[mOf(t.tgl)]+=+t.jumlah});
   const totalAll=grid.reduce((a,b)=>a+b,0);
   const totalUpto=grid.slice(0,uptoM+1).reduce((a,b)=>a+b,0);
-  const tarif=+h.tarif||0;const wajib=uptoM+1;
+  tarif=+tarif||0;const wajib=uptoM+1;
   if(!tarif)return {grid,totalAll,totalUpto,tarif,cover:null,lunasSd:'-',tunggakan:0,blnTunggak:0,status:'none',label:'Tidak dikenakan',sisaSetahun:0};
   const cover=Math.min(12,Math.floor(totalUpto/tarif));
   const tunggakan=Math.max(0,tarif*wajib-totalUpto);
@@ -471,27 +766,32 @@ function iuranHouse(h,y,uptoM){ // uptoM = index bulan acuan (0..11)
   if(tunggakan>0){status=blnTunggak<=6?'warn':'bad';label='Tunggak '+blnTunggak+' bln'}
   return {grid,totalAll,totalUpto,tarif,cover,lunasSd:cover>0?BLN[cover-1]+' '+y:'Belum bayar',tunggakan,blnTunggak,status,label,sisaSetahun:Math.max(0,tarif*12-totalAll)};
 }
+function iuranHouse(h,y,uptoM){ // uptoM = index bulan acuan (0..11)
+  const grid=Array(12).fill(0);
+  S.masuk.forEach(t=>{if(t.houseId===h.id&&t.kategori==='Iuran Warga'&&yOf(t.tgl)===y)grid[mOf(t.tgl)]+=+t.jumlah});
+  return iuranCalc(grid,h.tarif,y,uptoM);
+}
 const badge=(st,l)=>`<span class="badge ${st==='ok'?'b-ok':st==='warn'?'b-warn':st==='bad'?'b-bad':'b-mute'}">${esc(l)}</span>`;
 
 /* ---------- NAV ---------- */
-const TITLES={dash:['Dashboard','Ringkasan posisi kas & iuran'],masuk:['Uang Masuk','Catat iuran warga & pemasukan lain'],keluar:['Uang Keluar','Catat pengeluaran kas beserta detailnya'],iuran:['Status Iuran','Siapa sudah bayar, siapa menunggak'],warga:['Data Warga','Daftar rumah tetap & nama penghuni'],laporan:['Laporan & Export','Laporan bulanan/tahunan ke Excel & PDF'],setting:['Pengaturan & Backup','Saldo awal, template, backup & import Excel']};
+const TITLES={dash:['Dashboard','Ringkasan posisi kas & iuran'],masuk:['Uang Masuk','Catat iuran warga & pemasukan lain'],keluar:['Uang Keluar','Catat pengeluaran kas beserta detailnya'],iuran:['Status Iuran','Siapa sudah bayar, siapa menunggak'],warga:['Data Warga','Daftar rumah tetap & nama penghuni'],laporan:['Laporan & Export','Laporan bulanan/tahunan ke Excel & PDF'],setting:['Pengaturan & Backup','Saldo awal, template, backup & import Excel'],log:['Riwayat Aktivitas','Jejak perubahan data oleh admin'],akun:['Akun Warga','Login warga per rumah']};
 let PAGE='dash';
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
-function go(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
+document.querySelectorAll('#nav button[data-p]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
+function go(p){if(ROLE!=='admin'&&p==='akun')p='dash';PAGE=p;document.querySelectorAll('#nav button[data-p],#mnav button[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===p));
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id==='p-'+p));
   $('#pageTitle').textContent=TITLES[p][0];$('#pageSub').textContent=TITLES[p][1]+' · '+S.settings.nama;renderAll();window.scrollTo(0,0)}
-$('#yearSel').addEventListener('change',e=>{S.settings.tahun=+e.target.value;save()});
+$('#yearSel').addEventListener('change',e=>{S.settings.tahun=+e.target.value;ROLE==='admin'?save():renderAll()});
 
 /* ---------- RENDER ALL ---------- */
 function renderAll(){
   const ys=yearsAvailable();$('#yearSel').innerHTML=ys.map(y=>`<option ${y===Y()?'selected':''}>${y}</option>`).join('');
-  $('#sideFoot').innerHTML=`Bendahara: <b>${esc(S.settings.bendahara||'-')}</b><br>Update: ${S.meta.updated?new Date(S.meta.updated).toLocaleString('id-ID'):'-'}<br>Backup terakhir: ${S.meta.lastBackup?new Date(S.meta.lastBackup).toLocaleDateString('id-ID'):'<span style="color:#ffd27a">belum pernah</span>'}`;
+  $('#sideFoot').innerHTML=`${ROLE==='pengurus'?'👁️ <b>Mode Pengurus</b><br>':''}${esc(ME?.email||'')}<br>Bendahara: <b>${esc(S.settings.bendahara||'-')}</b><br>Update: ${S.meta.updated?new Date(S.meta.updated).toLocaleString('id-ID'):'-'}<br>Backup terakhir: ${S.meta.lastBackup?new Date(S.meta.lastBackup).toLocaleDateString('id-ID'):'<span style="color:#ffd27a">belum pernah</span>'}`;
   let ga='';
-  if(S.meta.seeded&&Y()===2026)ga+=`<div class="alert warn">ℹ️ <b>Data awal dimigrasi dari Excel "Iuran RT03 2026".</b> Total per rumah dan total kas masuk/keluar per bulan sudah sama persis dengan Excel, namun <b>bulan pembayaran per rumah</b> untuk sebagian warga ditempatkan otomatis. Untuk sinkron 100%, gunakan <b>Pengaturan → Import dari Excel</b>. <a href="#" onclick="S.meta.seeded=false;save();return false">Tutup pesan ini</a></div>`;
+  if(ROLE==='admin'&&S.meta.seeded&&Y()===2026)ga+=`<div class="alert warn">ℹ️ <b>Data awal dimigrasi dari Excel "Iuran RT03 2026".</b> Total per rumah dan total kas masuk/keluar per bulan sudah sama persis dengan Excel, namun <b>bulan pembayaran per rumah</b> untuk sebagian warga ditempatkan otomatis. Untuk sinkron 100%, gunakan <b>Pengaturan → Import dari Excel</b>. <a href="#" onclick="S.meta.seeded=false;save();return false">Tutup pesan ini</a></div>`;
   const lb=S.meta.lastBackup?new Date(S.meta.lastBackup):null;
-  if(!lb||(Date.now()-lb)>30*864e5)ga+=`<div class="alert bad">🛟 Sudah lebih dari 30 hari (atau belum pernah) backup. <a href="#" onclick="doBackup();return false">Download backup sekarang</a></div>`;
+  if(ROLE==='admin'&&(!lb||(Date.now()-lb)>30*864e5))ga+=`<div class="alert bad">🛟 Sudah lebih dari 30 hari (atau belum pernah) backup. <a href="#" onclick="doBackup();return false">Download backup sekarang</a></div>`;
   $('#globalAlert').innerHTML=ga;
-  ({dash:rDash,masuk:rMasuk,keluar:rKeluar,iuran:rIuran,warga:rWarga,laporan:rLaporan,setting:rSetting})[PAGE]();
+  ({dash:rDash,masuk:rMasuk,keluar:rKeluar,iuran:rIuran,warga:rWarga,laporan:rLaporan,setting:rSetting,log:rLog,akun:rAkun})[PAGE]();
 }
 
 /* ---------- DASHBOARD ---------- */
@@ -565,13 +865,14 @@ function saveMasuk(print){
   if(j<=0)return toast('⚠️ Jumlah harus lebih dari 0');
   let hid=null;if(kat==='Iuran Warga'){const h=houseFromInput();if(!h)return toast('⚠️ Pilih rumah dari daftar');hid=h.id}
   const rec={id:editMasuk||uid('m'),tgl,houseId:hid,kategori:kat,jumlah:j,metode:$('#fmMet').value,ket:$('#fmKet').value.trim()};
+  logAct((editMasuk?'Edit':'Tambah')+' uang masuk '+rp(j)+' · '+(hid?hLabel(houseById(hid)):kat)+' ('+fmtTgl(tgl)+')');
   if(editMasuk){const i=S.masuk.findIndex(t=>t.id===editMasuk);S.masuk[i]=rec}else S.masuk.push(rec);
   save();toast('✅ Uang masuk '+rp(j)+' tersimpan');resetMasukForm();if(print)kuitansi(rec.id);
 }
 $('#fmSave').onclick=()=>saveMasuk(false);$('#fmSavePrint').onclick=()=>saveMasuk(true);$('#fmCancel').onclick=resetMasukForm;
 function editM(id){const t=S.masuk.find(x=>x.id===id);editMasuk=id;$('#fmTitle').textContent='Edit Uang Masuk';$('#formMasukCard').classList.add('editing');$('#fmCancel').style.display='';
   $('#fmTgl').value=t.tgl;$('#fmKat').value=t.kategori;$('#fmHouseSearch').value=t.houseId?hLabel(houseById(t.houseId)):'';$('#fmJml').value=num(t.jumlah);$('#fmMet').value=t.metode||'Transfer';$('#fmKet').value=t.ket||'';updHouseInfo(true);window.scrollTo(0,0)}
-function delM(id){const t=S.masuk.find(x=>x.id===id);if(confirm('Hapus transaksi masuk '+rp(t.jumlah)+' ('+fmtTgl(t.tgl)+')?')){S.masuk=S.masuk.filter(x=>x.id!==id);save();toast('🗑️ Transaksi dihapus')}}
+function delM(id){const t=S.masuk.find(x=>x.id===id);if(confirm('Hapus transaksi masuk '+rp(t.jumlah)+' ('+fmtTgl(t.tgl)+')?')){logAct('Hapus uang masuk '+rp(t.jumlah)+' · '+(t.houseId?hLabel(houseById(t.houseId)):t.kategori)+' ('+fmtTgl(t.tgl)+')');S.masuk=S.masuk.filter(x=>x.id!==id);save();toast('🗑️ Transaksi dihapus')}}
 function blnOptions(sel,withAll=true){const cur=sel.value;sel.innerHTML=(withAll?'<option value="">Semua bulan</option>':'')+BULAN.map((b,i)=>`<option value="${i}">${b} ${Y()}</option>`).join('');if(cur!=='')sel.value=cur}
 function rMasuk(){
   $('#houseList').innerHTML=S.houses.map(h=>`<option value="${esc(hLabel(h))}">`).join('');
@@ -582,7 +883,7 @@ function rMasuk(){
   const tot=rows.reduce((a,t)=>a+ +t.jumlah,0);
   $('#tblMasuk').innerHTML=`<thead><tr><th>Tanggal</th><th>Rumah / Sumber</th><th>Kategori</th><th>Metode</th><th>Keterangan</th><th class="num">Jumlah</th><th></th></tr></thead><tbody>`+
    rows.map(t=>`<tr><td>${fmtTgl(t.tgl)}</td><td>${t.houseId?'<b>'+esc(houseById(t.houseId)?.blok)+'</b> '+esc(houseById(t.houseId)?.nama):'<span class="muted">—</span>'}</td><td><span class="badge b-pri">${esc(t.kategori)}</span></td><td>${esc(t.metode||'')}</td><td class="small">${esc(t.ket)}</td><td class="num amt-in">${rp(t.jumlah)}</td>
-   <td style="white-space:nowrap"><button class="btn ghost" title="Kuitansi" onclick="kuitansi('${t.id}')">🧾</button><button class="btn ghost" title="Edit" onclick="editM('${t.id}')">✏️</button><button class="btn ghost" title="Hapus" onclick="delM('${t.id}')">🗑️</button></td></tr>`).join('')+
+   <td style="white-space:nowrap"><button class="btn ghost ro-only" title="Tanya admin" onclick="askAdmin('m','${t.id}')">❓</button><button class="btn ghost" title="Kuitansi" onclick="kuitansi('${t.id}')">🧾</button><button class="btn ghost adm" title="Edit" onclick="editM('${t.id}')">✏️</button><button class="btn ghost adm" title="Hapus" onclick="delM('${t.id}')">🗑️</button></td></tr>`).join('')+
    `</tbody><tfoot><tr><td colspan="5">${rows.length} transaksi</td><td class="num">${rp(tot)}</td><td></td></tr></tfoot>`;
 }
 ['change','input'].forEach(ev=>{$('#fmFilterBln').addEventListener(ev,rMasuk);$('#fmFilterQ').addEventListener(ev,rMasuk)});
@@ -599,12 +900,13 @@ $('#fkSave').onclick=()=>{
   const tgl=$('#fkTgl').value,j=parseNum($('#fkJml').value),ur=$('#fkUr').value.trim();
   if(!tgl)return toast('⚠️ Tanggal wajib diisi');if(!ur)return toast('⚠️ Uraian wajib diisi');if(j<=0)return toast('⚠️ Jumlah harus lebih dari 0');
   const rec={id:editKeluar||uid('k'),tgl,kategori:$('#fkKat').value,uraian:ur,jumlah:j,penerima:$('#fkPen').value.trim(),metode:$('#fkMet').value,ket:$('#fkKet').value.trim()};
+  logAct((editKeluar?'Edit':'Tambah')+' uang keluar: '+ur+' '+rp(j)+' ('+fmtTgl(tgl)+')');
   if(editKeluar){const i=S.keluar.findIndex(t=>t.id===editKeluar);S.keluar[i]=rec}else S.keluar.push(rec);
   save();toast('✅ Pengeluaran '+rp(j)+' tersimpan');resetKeluarForm()};
 $('#fkCancel').onclick=resetKeluarForm;
 function editK(id){const t=S.keluar.find(x=>x.id===id);editKeluar=id;$('#fkTitle').textContent='Edit Uang Keluar';$('#formKeluarCard').classList.add('editing');$('#fkCancel').style.display='';
   $('#fkTgl').value=t.tgl;$('#fkKat').value=t.kategori;$('#fkUr').value=t.uraian;$('#fkJml').value=num(t.jumlah);$('#fkPen').value=t.penerima||'';$('#fkMet').value=t.metode||'Tunai';$('#fkKet').value=t.ket||'';updSaldoInfo();window.scrollTo(0,0)}
-function delK(id){const t=S.keluar.find(x=>x.id===id);if(confirm('Hapus pengeluaran "'+t.uraian+'" '+rp(t.jumlah)+'?')){S.keluar=S.keluar.filter(x=>x.id!==id);save();toast('🗑️ Pengeluaran dihapus')}}
+function delK(id){const t=S.keluar.find(x=>x.id===id);if(confirm('Hapus pengeluaran "'+t.uraian+'" '+rp(t.jumlah)+'?')){logAct('Hapus uang keluar: '+t.uraian+' '+rp(t.jumlah)+' ('+fmtTgl(t.tgl)+')');S.keluar=S.keluar.filter(x=>x.id!==id);save();toast('🗑️ Pengeluaran dihapus')}}
 function rKeluar(){
   const kl=katKeluarList(),cur=$('#fkKat').value;$('#fkKat').innerHTML=kl.map(k=>`<option>${esc(k)}</option>`).join('');if(cur)$('#fkKat').value=cur;
   const fk=$('#fkFilterKat').value;$('#fkFilterKat').innerHTML='<option value="">Semua kategori</option>'+kl.map(k=>`<option>${esc(k)}</option>`).join('');$('#fkFilterKat').value=fk;
@@ -620,7 +922,7 @@ function rKeluar(){
   const tot=rows.reduce((a,t)=>a+ +t.jumlah,0);
   $('#tblKeluar').innerHTML=`<thead><tr><th>Tanggal</th><th>Kategori</th><th>Uraian</th><th>Dibayar ke</th><th>Ket.</th><th class="num">Jumlah</th><th></th></tr></thead><tbody>`+
    rows.map(t=>`<tr><td>${fmtTgl(t.tgl)}</td><td><span class="badge b-mute">${esc(t.kategori)}</span></td><td><b>${esc(t.uraian)}</b></td><td>${esc(t.penerima)}</td><td class="small">${esc(t.ket)}</td><td class="num amt-out">${rp(t.jumlah)}</td>
-   <td style="white-space:nowrap"><button class="btn ghost" onclick="editK('${t.id}')">✏️</button><button class="btn ghost" onclick="delK('${t.id}')">🗑️</button></td></tr>`).join('')+
+   <td style="white-space:nowrap"><button class="btn ghost ro-only" title="Tanya admin" onclick="askAdmin('k','${t.id}')">❓</button><button class="btn ghost adm" onclick="editK('${t.id}')">✏️</button><button class="btn ghost adm" onclick="delK('${t.id}')">🗑️</button></td></tr>`).join('')+
    `</tbody><tfoot><tr><td colspan="5">${rows.length} transaksi</td><td class="num">${rp(tot)}</td><td></td></tr></tfoot>`;
 }
 ['change','input'].forEach(ev=>['#fkFilterBln','#fkFilterKat','#fkFilterQ'].forEach(s=>$(s).addEventListener(ev,rKeluar)));
@@ -642,7 +944,7 @@ function rIuran(){
    rows.map(({h,s})=>`<tr><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}${h.status!=='Dihuni'?` <span class="badge b-mute">${esc(h.status)}</span>`:''}</td><td class="num">${num(h.tarif)}</td>`+
      s.grid.map((v,i)=>`<td class="m ${v?'paid':(i<=cm&&s.tarif&&s.cover!==null&&s.cover<=i)?'due':i>cm?'fut':''}">${v?num(v/1000)+'k':i<=cm&&s.tarif&&s.cover<=i?'•':''}</td>`).join('')+
      `<td class="num"><b>${num(s.totalAll)}</b></td><td>${s.lunasSd}</td><td class="num" style="color:${s.tunggakan?'var(--bad)':'inherit'}">${s.tunggakan?num(s.tunggakan):'-'}</td><td>${badge(s.status,s.label)}</td>
-     <td style="white-space:nowrap"><button class="btn ghost" title="Catat bayar" onclick="quickPay('${h.id}')">➕</button>${s.tunggakan?`<button class="btn ghost" title="Teks pengingat WA" onclick="waReminder('${h.id}')">💬</button>`:''}</td></tr>`).join('')+
+     <td style="white-space:nowrap"><button class="btn ghost adm" title="Catat bayar" onclick="quickPay('${h.id}')">➕</button>${s.tunggakan?`<button class="btn ghost" title="Teks pengingat WA" onclick="waReminder('${h.id}')">💬</button>`:''}</td></tr>`).join('')+
    `</tbody><tfoot><tr><td colspan="3">${rows.length} rumah</td>${tm.map(v=>`<td class="num small">${v?num(v/1000)+'k':''}</td>`).join('')}<td class="num">${num(tm.reduce((a,b)=>a+b,0))}</td><td></td><td class="num">${num(rows.reduce((a,x)=>a+x.s.tunggakan,0))}</td><td colspan="2"></td></tr></tfoot>`;
 }
 ['change','input'].forEach(ev=>{$('#iuFilter').addEventListener(ev,rIuran);$('#iuQ').addEventListener(ev,rIuran)});
@@ -664,8 +966,8 @@ $('#iuBroadcast').onclick=()=>{
 function rWarga(){
   const q=$('#wgQ').value.toLowerCase();$('#wgCount').textContent=S.houses.length;
   const rows=S.houses.filter(h=>!q||(h.blok+' '+h.nama).toLowerCase().includes(q));
-  $('#tblWarga').innerHTML=`<thead><tr><th>No</th><th>Blok / No. Rumah</th><th>Nama Warga</th><th class="num">Tarif / Bulan</th><th>Status Hunian</th><th>No. HP</th><th>Keterangan</th><th></th></tr></thead><tbody>`+
-   rows.map(h=>`<tr><td>${S.houses.indexOf(h)+1}</td><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}</td><td class="num">${rp(h.tarif)}</td><td><span class="badge ${h.status==='Dihuni'?'b-ok':h.status==='Kontrak'?'b-pri':'b-mute'}">${esc(h.status)}</span></td><td>${esc(h.hp)}</td><td class="small">${esc(h.ket)}</td><td><button class="btn ghost" onclick="editW('${h.id}')">✏️</button></td></tr>`).join('')+'</tbody>';
+  $('#tblWarga').innerHTML=`<thead><tr><th>No</th><th>Blok / No. Rumah</th><th>Nama Warga</th><th class="num">Tarif / Bulan</th><th>Status Hunian</th><th>Akun Login</th><th>No. HP</th><th>Keterangan</th><th></th></tr></thead><tbody>`+
+   rows.map(h=>`<tr><td>${S.houses.indexOf(h)+1}</td><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}</td><td class="num">${rp(h.tarif)}</td><td><span class="badge ${h.status==='Dihuni'?'b-ok':h.status==='Kontrak'?'b-pri':'b-mute'}">${esc(h.status)}</span></td><td class="small">${esc(akunOf(h))}</td><td>${esc(h.hp)}</td><td class="small">${esc(h.ket)}</td><td><button class="btn ghost adm" onclick="editW('${h.id}')">✏️</button></td></tr>`).join('')+'</tbody>';
 }
 $('#wgQ').addEventListener('input',rWarga);
 function editW(id){const h=houseById(id);
@@ -674,12 +976,15 @@ function editW(id){const h=houseById(id);
   <div class="row2"><div><label>Tarif Iuran / Bulan (Rp)</label><input id="ewTarif" value="${num(h.tarif)}" inputmode="numeric"></div>
   <div><label>Status Hunian</label><select id="ewSt">${['Dihuni','Kontrak','Kosong','Lainnya'].map(s=>`<option ${s===h.status?'selected':''}>${s}</option>`).join('')}</select></div></div>
   <label>No. HP / WhatsApp</label><input id="ewHp" value="${esc(h.hp)}" placeholder="08xxxxxxxxxx">
+  <label>Akun login warga</label><div style="display:flex;align-items:center;gap:6px"><input id="ewAkun" value="${esc(akunOf(h))}" autocapitalize="none" style="margin:0"><span class="muted">@${WARGA_DOMAIN}</span></div>
   <label>Keterangan</label><input id="ewKet" value="${esc(h.ket)}" placeholder="mis. pindah Juni 2026, pemilik baru ...">
   <div class="info small">Blok rumah terkunci karena jumlah rumah tetap. Jika penghuni berganti, cukup ganti nama — riwayat iuran tetap melekat di rumah ini.</div>
   <div class="btn-row"><button class="btn" id="ewSave">💾 Simpan</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>`);
   moneyInput($('#ewTarif'));
   $('#ewSave').onclick=()=>{const nm=$('#ewNama').value.trim();if(!nm)return toast('⚠️ Nama wajib diisi');
+    const ak=$('#ewAkun').value.trim().toLowerCase();if(!/^[a-z0-9]+$/.test(ak))return toast('⚠️ Akun hanya huruf kecil & angka, mis. g701');if(S.houses.some(x=>x!==h&&akunOf(x)===ak))return toast('⚠️ Akun '+ak+' sudah dipakai rumah lain');
     if(nm!==h.nama&&!$('#ewKet').value.includes('sebelumnya'))h.ket=($('#ewKet').value.trim()?$('#ewKet').value.trim()+'; ':'')+'sebelumnya: '+h.nama;else h.ket=$('#ewKet').value.trim();
+    if(ak!==akunOf(h)){h.akun=ak;h.akunDibuat=false}logAct('Ubah data rumah '+h.blok+' ('+nm+')');
     h.nama=nm;h.tarif=parseNum($('#ewTarif').value);h.status=$('#ewSt').value;h.hp=$('#ewHp').value.trim();closeModal();save();toast('✅ Data '+h.blok+' diperbarui')}}
 
 /* ---------- KUITANSI ---------- */
@@ -845,22 +1150,21 @@ $('#lpExpThn').onclick=async()=>{
   toast('📥 Laporan tahunan '+y+' diexport ke Excel')};
 
 /* ---------- SETTINGS ---------- */
-function rSetting(){const st=S.settings;$('#stNama').value=st.nama||'';$('#stKetua').value=st.ketua||'';$('#stBend').value=st.bendahara||'';$('#stRek').value=st.rekening||'';
+function rSetting(){const st=S.settings;$('#stNama').value=st.nama||'';$('#stKetua').value=st.ketua||'';$('#stBend').value=st.bendahara||'';$('#stRek').value=st.rekening||'';$('#stWa').value=st.waBendahara||'';
   $('#stYearLbl').textContent=Y();const sa=st.saldoAwal?.[Y()];$('#stSaldo').value=(sa!==undefined&&sa!==null&&sa!=='')?num(sa):'';
   $('#stSaldo').placeholder='otomatis: '+num(saldoAwalTahun(Y()));
   $('#stRutin').value=(st.rutin||[]).map(r=>r.join(' | ')).join('\n');
-  $('#bkInfo').innerHTML=`Isi data: ${S.houses.length} rumah · ${S.masuk.length} transaksi masuk · ${S.keluar.length} transaksi keluar`}
-$('#stSave').onclick=()=>{const st=S.settings;st.nama=$('#stNama').value.trim()||st.nama;st.ketua=$('#stKetua').value.trim();st.bendahara=$('#stBend').value.trim();st.rekening=$('#stRek').value.trim();
+  document.querySelectorAll('#p-setting input,#p-setting textarea').forEach(e=>e.disabled=ROLE!=='admin');$('#bkInfo').innerHTML=`Isi data: ${S.houses.length} rumah · ${S.masuk.length} transaksi masuk · ${S.keluar.length} transaksi keluar`}
+$('#stSave').onclick=()=>{const st=S.settings;st.nama=$('#stNama').value.trim()||st.nama;st.ketua=$('#stKetua').value.trim();st.bendahara=$('#stBend').value.trim();st.rekening=$('#stRek').value.trim();st.waBendahara=$('#stWa').value.trim();
   st.saldoAwal=st.saldoAwal||{};if($('#stSaldo').value.trim()==='')delete st.saldoAwal[Y()];else st.saldoAwal[Y()]=parseNum($('#stSaldo').value);
   st.rutin=$('#stRutin').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]).map(a=>[a[0],a[1]||'Lain-lain',parseNum(a[2])]);
-  save();toast('✅ Pengaturan disimpan')};
-function doBackup(){S.meta.lastBackup=new Date().toISOString();save();
+  logAct('Ubah pengaturan');save();toast('✅ Pengaturan disimpan')};
+function doBackup(){if(ROLE==='admin'){S.meta.lastBackup=new Date().toISOString();save()}
   download(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),`Backup Kas RT03 ${todayStr()}.json`);renderAll();toast('🛟 Backup diunduh, simpan ke OneDrive ya')}
 $('#bkSave').onclick=doBackup;$('#bkLoad').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.houses||!d.masuk||!d.keluar)throw 0;
-  if(confirm(`Restore backup ini? (${d.houses.length} rumah, ${d.masuk.length} masuk, ${d.keluar.length} keluar). Data saat ini akan diganti.`)){S=d;save();toast('✅ Backup berhasil di-restore')}}catch(x){alert('File backup tidak valid')}};rd.readAsText(f);e.target.value=''};
-$('#rsSeed').onclick=()=>{if(confirm('Kembalikan semua data ke data awal migrasi Excel? Semua input setelahnya akan hilang (backup dulu!).')){S=defaultState();save();toast('↺ Data awal dipulihkan')}};
-$('#rsAll').onclick=()=>{if(confirm('Hapus SEMUA transaksi masuk & keluar? Data rumah tetap. (backup dulu!)')&&confirm('Yakin? Tindakan ini tidak bisa dibatalkan.')){S.masuk=[];S.keluar=[];S.meta.seeded=false;save();toast('🗑️ Semua transaksi dihapus')}};
+  if(confirm(`Restore backup ini? (${d.houses.length} rumah, ${d.masuk.length} masuk, ${d.keluar.length} keluar). Data saat ini akan diganti.`)){S=d;S.meta=S.meta||{};logAct('Restore data dari file backup');save();toast('✅ Backup berhasil di-restore')}}catch(x){alert('File backup tidak valid')}};rd.readAsText(f);e.target.value=''};
+$('#rsAll').onclick=()=>{if(confirm('Hapus SEMUA transaksi masuk & keluar? Data rumah tetap. (backup dulu!)')&&confirm('Yakin? Tindakan ini tidak bisa dibatalkan.')){logAct('Kosongkan semua transaksi');S.masuk=[];S.keluar=[];S.meta.seeded=false;save();toast('🗑️ Semua transaksi dihapus')}};
 
 /* ---------- IMPORT EXCEL ---------- */
 $('#imBtn').onclick=()=>$('#imFile').click();
@@ -945,12 +1249,12 @@ function showImportPreview(res){PENDING=res;
    <div class="btn-row"><button class="btn ok" onclick="applyImport()">✅ Terapkan Import</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>`)}
 function applyImport(){const r=PENDING;if(!r)return;const y=r.year;
   const old={};S.houses.forEach(h=>old[h.blok]=h);
-  r.houses.forEach(h=>{const o=old[h.blok];if(o){h.hp=o.hp||'';h.ket=o.ket||''}});
+  r.houses.forEach(h=>{const o=old[h.blok];if(o){h.hp=o.hp||'';h.ket=o.ket||'';if(o.akun)h.akun=o.akun;h.akunDibuat=o.akunDibuat}});
   // remap old non-iuran / other-year masuk to new ids by blok
   const idMap={};S.houses.forEach(h=>{const n=r.houses.find(x=>x.blok===h.blok);if(n)idMap[h.id]=n.id});
   const keepIn=S.masuk.filter(t=>yOf(t.tgl)!==y).map(t=>({...t,houseId:t.houseId?(idMap[t.houseId]||null):null}));
   S.houses=r.houses;S.masuk=[...keepIn,...r.masuk];S.keluar=[...S.keluar.filter(t=>yOf(t.tgl)!==y),...r.keluar];
-  if(r.saldoAwal!=null)S.settings.saldoAwal[y]=r.saldoAwal;S.settings.tahun=y;S.meta.seeded=false;closeModal();save();toast('✅ Import Excel berhasil diterapkan')}
+  if(r.saldoAwal!=null)S.settings.saldoAwal[y]=r.saldoAwal;S.settings.tahun=y;S.meta.seeded=false;logAct('Import Excel tahun '+y);closeModal();save();toast('✅ Import Excel berhasil diterapkan')}
 
 /* ---------- INIT ---------- */
 initAuth();
