@@ -478,6 +478,53 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
   .dues{padding:16px 14px 14px 18px}.dues-badge{font-size:.9375rem}
 }
 @media (min-width:600px){.pay-wa{grid-template-columns:1fr 1fr}}
+/* ===================== PATUNGAN DADAKAN (dana terpisah dari Kas RT 03) ===================== */
+.pt-sep{display:flex;gap:10px;align-items:flex-start}
+.pt-sep .ic{margin-top:2px;flex:0 0 auto}
+.pt-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:20px 0 16px}
+.pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.pt-card{position:relative;display:flex;flex-direction:column;gap:12px;margin:0!important;padding:18px 18px 18px 22px}
+.pt-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--blue)}
+.pt-card.done::before{background:#8A97A6}
+.pt-card h2{margin:0;font-size:1.125rem;font-weight:700;overflow-wrap:anywhere;min-width:0;flex:1 1 140px}
+.pt-card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap}
+.pt-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.875rem;color:var(--ink2)}
+.pt-nums{display:flex;flex-direction:column;background:var(--bg);border-radius:12px;padding:6px 14px}
+.pt-nums>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;min-width:0}
+.pt-nums>div+div{border-top:1px solid var(--line)}
+.pt-nums span{font-size:.9375rem;color:var(--ink2);flex:0 0 auto}
+.pt-nums b{font-size:1rem;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;min-width:0}
+.pt-prog{font-size:.875rem;color:var(--ink2)}
+.pt-prog .bar{margin:6px 0 4px}
+.pt-back{margin-bottom:12px}
+.pt-head{display:flex;flex-direction:column;gap:12px}
+.pt-head h2{margin:0;font-size:1.375rem;font-weight:700;overflow-wrap:anywhere}
+.pt-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pt-fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 12px}
+.card>h2.pt-sub,.pt-sub{margin:0 0 4px;font-size:1.125rem;font-weight:600;display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap}
+.pt-sub .ic{flex:0 0 auto}
+.pt-sub .ic{color:var(--navy)}
+.pt-ok{color:var(--ok)}.pt-bad{color:var(--bad)}
+.pt-who{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.pt-who li{background:var(--neu-soft);border-radius:999px;padding:5px 12px;font-size:.9375rem;font-weight:600;color:var(--ink)}
+.pt-strip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--rad);padding:12px 16px;margin-top:16px;cursor:pointer;color:var(--ink);box-shadow:var(--shadow);min-height:56px}
+.pt-strip:hover{background:var(--pri-soft)}
+.pt-strip .pt-st{flex:1;min-width:0;line-height:1.4}
+.pt-strip b{display:block}
+.pt-strip span.s{display:block;font-size:.9375rem;color:var(--ink2)}
+.pt-strip .ic{color:var(--navy)}
+@media (max-width:767px){
+  #ptKpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ptKpi .kpi{flex-direction:column;gap:8px;align-items:stretch}
+  #ptKpi .kpi-b{max-width:100%}
+  #ptKpi .kpi .val{font-size:1.25rem}
+  #ptKpi.k3 .kpi:last-child{grid-column:1/-1}
+  .pt-actions .btn{flex:1 1 calc(50% - 8px)}
+}
+@media (max-width:349px){#ptKpi{grid-template-columns:minmax(0,1fr)}}
+#ptKpi .kpi .val{overflow-wrap:anywhere}
+
+.pt-flip{transform:scaleX(-1)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -533,6 +580,7 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
 <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-piggy" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></symbol>
 <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
 </svg>
 
@@ -620,6 +668,8 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
     <button data-p="iuran"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Status Iuran</button>
     <button data-p="warga"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Data Warga</button>
     <button data-p="akun" class="adm"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Akun Warga</button>
+    <div class="nav-h">Dana Terpisah</div>
+    <button data-p="patungan"><svg class="ic" aria-hidden="true"><use href="#i-piggy"/></svg>Patungan Dadakan</button>
     <div class="nav-h">Laporan &amp; Sistem</div>
     <button data-p="laporan"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Laporan &amp; Export</button>
     <button data-p="setting"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Pengaturan &amp; Backup</button>
@@ -662,6 +712,7 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
   <!-- DASHBOARD -->
   <section class="page active" id="p-dash" aria-labelledby="pageTitle">
     <div class="grid g4" id="kpis"></div>
+    <div id="ptStrip"></div>
     <div class="grid g2" style="margin-top:16px">
       <div class="card"><div class="card-h"><h2>Arus Kas per Bulan</h2><span class="muted small" id="chartYear"></span></div>
         <svg class="chart" id="chart" role="img" aria-label="Grafik arus kas per bulan"></svg>
@@ -821,6 +872,10 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
       </div>
     </div>
   </section>
+  <!-- PATUNGAN DADAKAN -->
+  <section class="page" id="p-patungan" aria-labelledby="pageTitle">
+    <div id="ptView"></div>
+  </section>
   <!-- RIWAYAT -->
   <section class="page" id="p-log" aria-labelledby="pageTitle">
     <div class="card"><div class="card-h"><h2>Riwayat Aktivitas Admin</h2><div class="filters"><input id="lgQ" type="search" placeholder="Cari aktivitas" aria-label="Cari aktivitas"></div></div>
@@ -879,7 +934,8 @@ function defaultState(){
     houses:JSON.parse(JSON.stringify(SEED.houses)),
     masuk:JSON.parse(JSON.stringify(SEED.masuk)),
     keluar:JSON.parse(JSON.stringify(SEED.keluar)),
-    meta:{created:new Date().toISOString(),seeded:true,lastBackup:null}
+    meta:{created:new Date().toISOString(),seeded:true,lastBackup:null},
+    patungan:[]
   };
 }
 let S=defaultState();
@@ -979,7 +1035,7 @@ async function loadState(){
     if(e2){showLoad('❌ Gagal inisialisasi: '+esc(e2.message));return}
     REV=1;
   }else{showLoad('ℹ️ Data kas belum tersedia. Hubungi admin.<br><br><button class="btn sec" onclick="logout(true)">Logout</button>');return}
-  S.meta=S.meta||{};
+  S.meta=S.meta||{};S.patungan=Array.isArray(S.patungan)?S.patungan:[];
   if(ROLE==='admin')localStorage.setItem(KEY,JSON.stringify(S));
   LOADED=true;
   $('#authBg').style.display='none';$('#wargaApp').style.display='none';document.querySelector('.app').style.display='';
@@ -1494,8 +1550,262 @@ function iuranHouse(h,y,uptoM){ // uptoM = index bulan acuan (0..11)
   return iuranCalc(grid,h.tarif,y,uptoM);
 }
 const badge=(st,l)=>`<span class="badge ${st==='ok'?'b-ok':st==='warn'?'b-warn':st==='bad'?'b-bad':'b-mute'}">${ic(st==='ok'?'checkc':st==='warn'?'alert':st==='bad'?'xc':'minus')}${esc(l)}</span>`;
+/* ===================== PATUNGAN DADAKAN — dana terpisah dari Kas RT 03 =====================
+   Disimpan di S.patungan (di dalam kas_state): admin = ubah, pengurus = lihat saja, warga = tidak bisa membaca (RLS).
+   TIDAK ikut: saldo kas, rekap, laporan Kas RT, data yang diterbitkan ke warga. */
+const PT_KAT=['Perbaikan / Fasilitas','Kedukaan / Sosial','Kegiatan / Konsumsi','Lainnya'];
+const PT_IDEAS=[['Perbaikan jalan','Perbaikan / Fasilitas'],['Perbaikan lapangan pingpong','Perbaikan / Fasilitas'],['Patungan kedukaan','Kedukaan / Sosial'],['Bakar-bakar ikan','Kegiatan / Konsumsi']];
+let PT_OPEN=null,PT_FILTER='aktif';
+const ptList=()=>S.patungan||(S.patungan=[]);
+const ptById=id=>ptList().find(p=>p.id===id);
+const ptSum=a=>(a||[]).reduce((s,t)=>s+(+t.jumlah||0),0);
+const ptDeny=()=>{toast('⚠️ Hanya Admin yang dapat mengubah catatan patungan');return false};
+function ptCalc(p){const m=ptSum(p.masuk),k=ptSum(p.keluar);return {masuk:m,keluar:k,sisa:m-k}}
+function ptWho(v){
+  v=String(v||'').trim();if(!v)return {err:'Isi nama atau rumah penyumbang'};
+  const L=v.toLowerCase();
+  const h=S.houses.find(h=>hLabel(h)===v)||S.houses.find(h=>h.blok.toLowerCase()===L)||(()=>{const f=S.houses.filter(h=>h.nama.toLowerCase()===L);return f.length===1?f[0]:null})();
+  if(h)return {houseId:h.id,nama:hLabel(h)};
+  if(/^[a-z]+\s*\d+\s*\/\s*\d+\s*[a-z]*$/i.test(v))return {err:'Rumah "'+v+'" tidak ada di Data Warga. Pilih dari daftar yang muncul saat mengetik, atau tulis nama biasa.'};
+  return {houseId:null,nama:v};
+}
+const ptWhoLabel=t=>t.houseId&&houseById(t.houseId)?hLabel(houseById(t.houseId)):(t.nama||'-');
+function ptPeserta(p){
+  const mp=new Map();
+  (p.masuk||[]).forEach(t=>{const key=t.houseId?'h:'+t.houseId:'n:'+String(t.nama||'').trim().toLowerCase();
+    const e=mp.get(key)||{key,houseId:t.houseId||null,label:ptWhoLabel(t),total:0,n:0};e.total+=+t.jumlah||0;e.n++;mp.set(key,e)});
+  return [...mp.values()].sort((a,b)=>b.total-a.total||a.label.localeCompare(b.label));
+}
+const ptStatusBadge=p=>p.status==='selesai'?`<span class="badge b-mute">${ic('checkc')}Selesai</span>`:`<span class="badge b-pri">${ic('clock')}Aktif</span>`;
+/* ---------- tampilan ---------- */
+function ptProg(p,c){
+  if(!(+p.target>0))return '';const pct=Math.min(100,Math.round(c.masuk/p.target*100));
+  return `<div class="pt-prog"><div class="bar" role="progressbar" aria-label="Dana terkumpul dari target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${pct}%;background:var(--ok)"></div></div>${rp(c.masuk)} dari target ${rp(p.target)} (${Math.round(c.masuk/p.target*100)}%)</div>`}
+function ptListHtml(){
+  const L=ptList(),adm=ROLE==='admin',cs=L.map(ptCalc);
+  const nA=L.filter(p=>p.status!=='selesai').length,nS=L.length-nA;
+  const tm=cs.reduce((a,c)=>a+c.masuk,0),tk=cs.reduce((a,c)=>a+c.keluar,0),ts=tm-tk;
+  const kp=(cls,icn,l,v,n)=>`<div class="kpi ${cls}"><span class="kpi-ic">${ic(icn)}</span><div class="kpi-b"><div class="lbl">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div></div>`;
+  const shown=L.filter(p=>PT_FILTER==='semua'||(PT_FILTER==='aktif'?p.status!=='selesai':p.status==='selesai'))
+    .sort((a,b)=>((a.status==='selesai')-(b.status==='selesai'))||String(b.tgl||'').localeCompare(String(a.tgl||'')));
+  const chip=(k,l,n)=>`<button type="button" class="chip ${PT_FILTER===k?'on':''}" aria-pressed="${PT_FILTER===k}" onclick="PT_FILTER='${k}';rPatungan()">${l} (${n})</button>`;
+  const card=p=>{const c=ptCalc(p),ps=ptPeserta(p);return `<article class="card pt-card ${p.status==='selesai'?'done':''}" aria-label="Patungan ${esc(p.nama)}">
+    <div class="pt-card-h"><h2>${esc(p.nama)}</h2>${ptStatusBadge(p)}</div>
+    <div class="pt-meta"><span class="badge b-mute">${esc(p.kategori||'Lainnya')}</span><span>Mulai ${fmtTgl(p.tgl)}</span></div>
+    ${ptProg(p,c)}
+    <div class="pt-nums"><div><span>Terkumpul</span><b class="amt-in">${rp(c.masuk)}</b></div><div><span>Terpakai</span><b class="amt-out">${rp(c.keluar)}</b></div><div><span>Sisa dana</span><b class="${c.sisa<0?'pt-bad':''}">${rp(c.sisa)}</b></div></div>
+    <div class="small muted">${ps.length} penyumbang · ${(p.keluar||[]).length} pengeluaran</div>
+    <button type="button" class="btn sec" onclick="ptOpen('${p.id}')" aria-label="Buka rincian patungan ${esc(p.nama)}">Buka rincian ${ic('chev')}</button></article>`};
+  const empty=`<div class="card"><h2 style="margin:0 0 8px;font-size:1.125rem">${L.length?'Tidak ada patungan pada filter ini':'Belum ada patungan'}</h2>
+    <p class="muted" style="margin:0">${L.length?'Ubah filter di atas untuk melihat patungan lainnya.':(adm?'Mulai dari tombol <b>Patungan Baru</b>. Cocok untuk iuran dadakan seperti perbaikan jalan, kedukaan, atau acara bersama.':'Belum ada patungan yang dicatat oleh Admin.')}</p></div>`;
+  return `<div class="alert info pt-sep">${ic('info')}<div>Dana patungan dicatat <b>terpisah dari Kas RT 03</b>: tidak masuk saldo kas, laporan, maupun halaman warga. ${adm?'Hanya Admin yang dapat mengubah; Pengurus dapat melihat.':'Anda dapat melihat dan mengekspor, tetapi perubahan hanya oleh Admin.'} Daftar ini tidak terpengaruh pemilih tahun buku.</div></div>
+  <div class="grid g4" id="ptKpi">
+    ${kp('','piggy','Patungan aktif',nA+' patungan',nS+' sudah selesai')}
+    ${kp('ok','up','Total terkumpul',rp(tm),'dari semua patungan')}
+    ${kp('bad','down','Total terpakai',rp(tk),'pengeluaran patungan')}
+    ${kp(ts<0?'bad':'warn','wallet','Sisa dana patungan',rp(ts),'bukan bagian dari saldo kas')}</div>
+  <div class="pt-bar"><div class="chips" role="group" aria-label="Filter patungan">${chip('aktif','Aktif',nA)}${chip('selesai','Selesai',nS)}${chip('semua','Semua',L.length)}</div>
+    <button type="button" class="btn adm" onclick="ptForm()">${ic('plus')}Patungan Baru</button></div>
+  ${shown.length?`<div class="pt-grid">${shown.map(card).join('')}</div>`:empty}`;
+}
+function ptDetailHtml(p){
+  const adm=ROLE==='admin',c=ptCalc(p),closed=p.status==='selesai',ps=ptPeserta(p),per=+p.perOrang>0?+p.perOrang:0;
+  const kp=(cls,icn,l,v,n)=>`<div class="kpi ${cls}"><span class="kpi-ic">${ic(icn)}</span><div class="kpi-b"><div class="lbl">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div></div>`;
+  const ids=new Set((p.masuk||[]).filter(t=>t.houseId).map(t=>t.houseId));
+  const belum=S.houses.filter(h=>h.status!=='Kosong'&&!ids.has(h.id));
+  const house=`<datalist id="ptHouseList">${S.houses.map(h=>`<option value="${esc(hLabel(h))}">`).join('')}</datalist>`;
+  const rowM=t=>`<tr><td>${fmtTgl(t.tgl)}</td><td><b>${esc(ptWhoLabel(t))}</b></td><td>${esc(t.metode||'')}</td><td class="small">${esc(t.ket||'')}</td><td class="num amt-in">${rp(t.jumlah)}</td>
+    <td style="white-space:nowrap"><button class="btn ghost adm" title="Ubah pemasukan" onclick="ptEditEntry('${p.id}','m','${t.id}')">${ic('pencil')}</button><button class="btn ghost adm" title="Hapus pemasukan" onclick="ptDelEntry('${p.id}','m','${t.id}')">${ic('trash')}</button></td></tr>`;
+  const rowK=t=>`<tr><td>${fmtTgl(t.tgl)}</td><td><b>${esc(t.uraian)}</b></td><td>${esc(t.penerima||'')}</td><td class="small">${esc(t.ket||'')}</td><td class="num amt-out">${rp(t.jumlah)}</td>
+    <td style="white-space:nowrap"><button class="btn ghost adm" title="Ubah pengeluaran" onclick="ptEditEntry('${p.id}','k','${t.id}')">${ic('pencil')}</button><button class="btn ghost adm" title="Hapus pengeluaran" onclick="ptDelEntry('${p.id}','k','${t.id}')">${ic('trash')}</button></td></tr>`;
+  const mSorted=(p.masuk||[]).slice().sort((a,b)=>String(b.tgl).localeCompare(String(a.tgl))),kSorted=(p.keluar||[]).slice().sort((a,b)=>String(b.tgl).localeCompare(String(a.tgl)));
+  const emptyRow=(n,t)=>`<tr class="empty"><td colspan="${n}" data-label="">${t}</td></tr>`;
+  const lock=closed?`<div class="alert warn adm" style="margin:14px 0 0">${ic('alert')}Patungan sudah <b>ditutup</b>. Klik <b>Buka kembali</b> bila ingin menambah catatan.</div>`:'';
+  const formM=closed?'':`<div class="adm" style="margin-top:14px"><div class="pt-fgrid">
+      <div><label for="ptMTgl">Tanggal</label><input type="date" id="ptMTgl" value="${todayStr()}"></div>
+      <div><label for="ptMWho">Dari (rumah / nama)</label><input id="ptMWho" list="ptHouseList" autocomplete="off" placeholder="Ketik blok atau nama, mis. G7/6"></div>
+      <div><label for="ptMJml">Jumlah (Rp)</label><input id="ptMJml" inputmode="numeric" placeholder="0"></div>
+      <div><label for="ptMMet">Metode</label><select id="ptMMet"><option>Transfer</option><option>Tunai</option><option>QRIS</option></select></div></div>
+      ${per?`<div class="chips" style="margin-top:8px"><button type="button" class="chip" onclick="$('#ptMJml').value=num(${per})">Nominal per rumah · ${num(per)}</button></div>`:''}
+      <label for="ptMKet">Keterangan</label><input id="ptMKet" placeholder="opsional">
+      <div class="btn-row"><button type="button" class="btn" id="ptMSave" onclick="ptAdd('${p.id}','m')">${ic('save')}Simpan Pemasukan</button></div></div>`;
+  const formK=closed?'':`<div class="adm" style="margin-top:14px"><div class="pt-fgrid">
+      <div><label for="ptKTgl">Tanggal</label><input type="date" id="ptKTgl" value="${todayStr()}"></div>
+      <div><label for="ptKUr">Uraian pengeluaran</label><input id="ptKUr" placeholder="mis. Beli pasir & semen"></div>
+      <div><label for="ptKJml">Jumlah (Rp)</label><input id="ptKJml" inputmode="numeric" placeholder="0"></div>
+      <div><label for="ptKPen">Dibayarkan ke</label><input id="ptKPen" placeholder="mis. Toko Bangunan"></div></div>
+      <label for="ptKKet">No. nota / keterangan</label><input id="ptKKet" placeholder="opsional">
+      <div class="info" id="ptKInfo" aria-live="polite"></div>
+      <div class="btn-row"><button type="button" class="btn" id="ptKSave" onclick="ptAdd('${p.id}','k')">${ic('save')}Simpan Pengeluaran</button></div></div>`;
+  const pesertaRows=ps.map(e=>{let st='<span class="muted">—</span>';
+    if(per&&e.houseId){st=e.total>=per?`<span class="badge b-ok">${ic('checkc')}Terpenuhi</span>`:`<span class="badge b-warn">${ic('alert')}Kurang ${rp(per-e.total)}</span>`}
+    return `<tr><td><b>${esc(e.label)}</b></td><td class="num">${e.n}×</td><td class="num amt-in">${rp(e.total)}</td>${per?`<td>${st}</td>`:''}</tr>`}).join('');
+  return `${house}<button type="button" class="btn sec sm pt-back" onclick="ptOpen(null)">${ic('arrow','pt-flip')}<span>Semua patungan</span></button>
+  <div class="alert info pt-sep">${ic('info')}<div>Dana patungan ini <b>terpisah dari Kas RT 03</b> dan tidak terlihat oleh warga.</div></div>
+  <div class="card pt-head"><div><h2>${esc(p.nama)}</h2>
+      <div class="pt-meta" style="margin-top:8px">${ptStatusBadge(p)}<span class="badge b-mute">${esc(p.kategori||'Lainnya')}</span><span>Mulai ${fmtTgl(p.tgl)}</span>${per?`<span>· Per rumah ${rp(per)}</span>`:''}</div>
+      ${p.ket?`<p class="muted" style="margin:10px 0 0">${esc(p.ket)}</p>`:''}</div>
+    ${ptProg(p,c)}
+    <div class="pt-actions"><button type="button" class="btn sec sm adm" onclick="ptForm('${p.id}')">${ic('pencil')}Ubah info</button>
+      ${closed?`<button type="button" class="btn sec sm adm" onclick="ptReopen('${p.id}')">${ic('refresh')}Buka kembali</button>`:`<button type="button" class="btn sec sm adm" onclick="ptClose('${p.id}')">${ic('checkc')}Tutup patungan</button>`}
+      <button type="button" class="btn sec sm" onclick="ptExport('${p.id}')">${ic('download')}Export Excel</button>
+      <button type="button" class="btn sec sm" onclick="ptWa('${p.id}')">${ic('chat')}Teks laporan WA</button>
+      <button type="button" class="btn sec sm adm" onclick="ptDelete('${p.id}')" style="color:var(--bad)">${ic('trash')}Hapus</button></div></div>
+  <div class="grid g3 k3" id="ptKpi">
+    ${kp('ok','up','Terkumpul',rp(c.masuk),(p.masuk||[]).length+' pemasukan')}
+    ${kp('bad','down','Terpakai',rp(c.keluar),(p.keluar||[]).length+' pengeluaran')}
+    ${kp(c.sisa<0?'bad':'warn','wallet','Sisa dana',rp(c.sisa),c.sisa<0?'melebihi dana terkumpul':(closed&&c.sisa>0?'masih ada sisa di rekening':'masih dipegang bendahara'))}</div>
+  ${lock}
+  <div class="card" style="margin-top:16px"><h2 class="pt-sub">${ic('up')}Pemasukan (uang patungan masuk)</h2>
+    ${formM}
+    <div class="tbl-wrap" style="margin-top:14px"><table id="ptTblM" class="rt"><thead><tr><th>Tanggal</th><th>Dari</th><th>Metode</th><th>Keterangan</th><th class="num">Jumlah</th><th></th></tr></thead><tbody>${mSorted.map(rowM).join('')||emptyRow(6,'Belum ada pemasukan.')}</tbody>
+      <tfoot><tr><td colspan="4">${mSorted.length} pemasukan</td><td class="num">${rp(c.masuk)}</td><td></td></tr></tfoot></table></div></div>
+  <div class="card"><h2 class="pt-sub">${ic('down')}Pengeluaran</h2>
+    ${formK}
+    <div class="tbl-wrap" style="margin-top:14px"><table id="ptTblK" class="rt"><thead><tr><th>Tanggal</th><th>Uraian</th><th>Dibayar ke</th><th>Keterangan</th><th class="num">Jumlah</th><th></th></tr></thead><tbody>${kSorted.map(rowK).join('')||emptyRow(6,'Belum ada pengeluaran.')}</tbody>
+      <tfoot><tr><td colspan="4">${kSorted.length} pengeluaran</td><td class="num">${rp(c.keluar)}</td><td></td></tr></tfoot></table></div></div>
+  <div class="card"><h2 class="pt-sub">${ic('users')}Penyumbang</h2>
+    ${ps.length?`<div class="tbl-wrap"><table id="ptTblP" class="rt"><thead><tr><th>Rumah / nama</th><th class="num">Setoran</th><th class="num">Total</th>${per?'<th>Status</th>':''}</tr></thead><tbody>${pesertaRows}</tbody></table></div>`:'<p class="muted" style="margin:0">Belum ada penyumbang tercatat.</p>'}
+    <details class="data-table" style="margin-top:14px"><summary>${belum.length} rumah belum tercatat ikut${per?' / belum menyumbang':''}</summary>
+      <ul class="pt-who">${belum.map(h=>`<li>${esc(h.blok)}</li>`).join('')||'<li>Semua rumah sudah tercatat</li>'}</ul>
+      ${belum.length?`<div class="btn-row"><button type="button" class="btn sec sm" onclick="ptBelumWa('${p.id}')">${ic('copy')}Salin daftar rumah</button></div>`:''}</details></div>`;
+}
+function rPatungan(){
+  const root=$('#ptView');if(!root)return;
+  if(PT_OPEN&&!ptById(PT_OPEN))PT_OPEN=null;
+  root.innerHTML=PT_OPEN?ptDetailHtml(ptById(PT_OPEN)):ptListHtml();
+  if(PT_OPEN){const m=$('#ptMJml');if(m)moneyInput(m);const k=$('#ptKJml');if(k){moneyInput(k);k.addEventListener('input',()=>ptKInfo(PT_OPEN))}ptKInfo(PT_OPEN)}
+}
+function ptKInfo(pid){const p=ptById(pid),el=$('#ptKInfo');if(!p||!el)return;const c=ptCalc(p),j=parseNum(($('#ptKJml')||{}).value);
+  el.innerHTML=`Sisa dana patungan: <b>${rp(c.sisa)}</b>`+(j?` → setelah pengeluaran ini: <b style="color:${c.sisa-j<0?'var(--bad)':'inherit'}">${rp(c.sisa-j)}</b>`+(c.sisa-j<0?'<br><span style="color:var(--bad)">Melebihi dana yang terkumpul — kekurangannya perlu ditalangi.</span>':''):'')}
+function ptOpen(id){PT_OPEN=id||null;renderAll();window.scrollTo(0,0);$('#mainContent').focus({preventScroll:true})}
+/* ---------- ubah data (Admin saja) ---------- */
+function ptForm(pid){
+  if(ROLE!=='admin')return ptDeny();
+  const p=pid?ptById(pid):null;if(pid&&!p)return;
+  modal(`<h3>${ic('piggy')}${p?'Ubah Info Patungan':'Patungan Baru'}</h3>
+  ${p?'':`<div class="help" style="font-weight:600;color:var(--ink)">Contoh cepat <span class="muted" style="font-weight:400">(ketuk untuk mengisi nama &amp; kategori)</span></div><div class="chips" id="ptIdeas">${PT_IDEAS.map((x,i)=>`<button type="button" class="chip" data-i="${i}">${esc(x[0])}</button>`).join('')}</div>`}
+  <label for="ptfNama">Nama patungan</label><input id="ptfNama" maxlength="80" value="${esc(p?p.nama:'')}" placeholder="mis. Perbaikan jalan blok G10">
+  <div class="row2"><div><label for="ptfKat">Kategori</label><select id="ptfKat">${PT_KAT.map(k=>`<option ${k===(p&&p.kategori||PT_KAT[0])?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
+    <div><label for="ptfTgl">Tanggal mulai</label><input type="date" id="ptfTgl" value="${esc(p&&p.tgl||todayStr())}"></div></div>
+  <div class="row2"><div><label for="ptfPer">Nominal per rumah (opsional)</label><input id="ptfPer" inputmode="numeric" value="${p&&p.perOrang?num(p.perOrang):''}" placeholder="0"><div class="help">Isi bila tiap rumah patungan dengan nominal sama.</div></div>
+    <div><label for="ptfTarget">Target dana (opsional)</label><input id="ptfTarget" inputmode="numeric" value="${p&&p.target?num(p.target):''}" placeholder="0"></div></div>
+  <label for="ptfKet">Catatan</label><input id="ptfKet" maxlength="200" value="${esc(p?p.ket||'':'')}" placeholder="opsional, mis. dikumpulkan sampai 30 Oktober">
+  <div class="btn-row"><button type="button" class="btn" id="ptfSave">${ic('save')}Simpan</button><button type="button" class="btn ghost" onclick="closeModal()">Batal</button></div>`);
+  moneyInput($('#ptfPer'));moneyInput($('#ptfTarget'));
+  document.querySelectorAll('#ptIdeas .chip').forEach(b=>b.onclick=()=>{const x=PT_IDEAS[+b.dataset.i];$('#ptfNama').value=x[0];$('#ptfKat').value=x[1]});
+  $('#ptfSave').onclick=()=>{
+    const nama=$('#ptfNama').value.trim().replace(/\s+/g,' ');
+    if(!nama)return invalid('ptfNama','Nama patungan wajib diisi');
+    if(!$('#ptfTgl').value)return invalid('ptfTgl','Tanggal mulai wajib diisi');
+    if(lockSubmit('ptf',['ptfSave'],1000))return;
+    const f={nama,kategori:$('#ptfKat').value,tgl:$('#ptfTgl').value,perOrang:parseNum($('#ptfPer').value)||0,target:parseNum($('#ptfTarget').value)||0,ket:$('#ptfKet').value.trim()};
+    if(p){Object.assign(p,f);logAct('Patungan "'+nama+'": ubah info');closeModal();_saveMsg='Info patungan';save();toast('⏳ Info patungan diperbarui, menyimpan ke server…')}
+    else{const n={id:uid('p'),...f,status:'aktif',masuk:[],keluar:[],dibuat:new Date().toISOString()};ptList().push(n);PT_OPEN=n.id;PT_FILTER='aktif';logAct('Patungan baru: "'+nama+'"');closeModal();_saveMsg='Patungan baru';save();toast('⏳ Patungan dibuat, menyimpan ke server…')}
+  };
+}
+function ptReadEntry(kind,px){
+  const tgl=$('#'+px+'Tgl').value;
+  if(!tgl){invalid(px+'Tgl','Tanggal wajib diisi');return null}
+  if(kind==='m'){
+    const w=ptWho($('#'+px+'Who').value);if(w.err){invalid(px+'Who',w.err);return null}
+    const j=parseNum($('#'+px+'Jml').value);if(j<=0){invalid(px+'Jml','Jumlah harus lebih dari 0');return null}
+    return {tgl,houseId:w.houseId,nama:w.nama,jumlah:j,metode:$('#'+px+'Met').value,ket:$('#'+px+'Ket').value.trim()};
+  }
+  const ur=$('#'+px+'Ur').value.trim();if(!ur){invalid(px+'Ur','Uraian wajib diisi');return null}
+  const j=parseNum($('#'+px+'Jml').value);if(j<=0){invalid(px+'Jml','Jumlah harus lebih dari 0');return null}
+  return {tgl,uraian:ur,jumlah:j,penerima:$('#'+px+'Pen').value.trim(),ket:$('#'+px+'Ket').value.trim()};
+}
+function ptAdd(pid,kind){
+  if(ROLE!=='admin')return ptDeny();
+  const p=ptById(pid);if(!p)return;
+  if(p.status==='selesai')return toast('⚠️ Patungan sudah ditutup. Buka kembali untuk menambah catatan.');
+  const px=kind==='m'?'ptM':'ptK',rec=ptReadEntry(kind,px);if(!rec)return;
+  if(lockSubmit('pt'+kind,[px+'Save'],1100))return;
+  rec.id=uid(kind==='m'?'pm':'pk');(kind==='m'?(p.masuk=p.masuk||[]):(p.keluar=p.keluar||[])).push(rec);
+  logAct('Patungan "'+p.nama+'": tambah '+(kind==='m'?'pemasukan '+rp(rec.jumlah)+' dari '+rec.nama:'pengeluaran '+rp(rec.jumlah)+' ('+rec.uraian+')'));
+  _saveMsg=kind==='m'?'Pemasukan patungan '+rp(rec.jumlah):'Pengeluaran patungan '+rp(rec.jumlah);save();
+  toast('⏳ '+(kind==='m'?'Pemasukan':'Pengeluaran')+' patungan '+rp(rec.jumlah)+' dicatat, menyimpan ke server…');
+}
+function ptEditEntry(pid,kind,eid){
+  if(ROLE!=='admin')return ptDeny();
+  const p=ptById(pid);if(!p)return;const t=(kind==='m'?(p.masuk||[]):(p.keluar||[])).find(x=>x.id===eid);if(!t)return;
+  modal(`<h3>${ic('pencil')}${kind==='m'?'Ubah Pemasukan':'Ubah Pengeluaran'}</h3>
+  <datalist id="ptHouseList2">${S.houses.map(h=>`<option value="${esc(hLabel(h))}">`).join('')}</datalist>
+  <label for="ptETgl">Tanggal</label><input type="date" id="ptETgl" value="${esc(t.tgl)}">
+  ${kind==='m'?`<label for="ptEWho">Dari (rumah / nama)</label><input id="ptEWho" list="ptHouseList2" autocomplete="off" value="${esc(ptWhoLabel(t))}">
+    <label for="ptEJml">Jumlah (Rp)</label><input id="ptEJml" inputmode="numeric" value="${num(t.jumlah)}">
+    <label for="ptEMet">Metode</label><select id="ptEMet">${['Transfer','Tunai','QRIS'].map(m=>`<option ${m===t.metode?'selected':''}>${m}</option>`).join('')}</select>`
+   :`<label for="ptEUr">Uraian pengeluaran</label><input id="ptEUr" value="${esc(t.uraian)}">
+    <label for="ptEJml">Jumlah (Rp)</label><input id="ptEJml" inputmode="numeric" value="${num(t.jumlah)}">
+    <label for="ptEPen">Dibayarkan ke</label><input id="ptEPen" value="${esc(t.penerima||'')}">`}
+  <label for="ptEKet">Keterangan</label><input id="ptEKet" value="${esc(t.ket||'')}">
+  <div class="btn-row"><button type="button" class="btn" id="ptESave">${ic('save')}Simpan</button><button type="button" class="btn ghost" onclick="closeModal()">Batal</button></div>`);
+  moneyInput($('#ptEJml'));
+  $('#ptESave').onclick=()=>{const rec=ptReadEntry(kind,'ptE');if(!rec)return;if(lockSubmit('pte',['ptESave'],1000))return;
+    Object.assign(t,rec);logAct('Patungan "'+p.nama+'": ubah '+(kind==='m'?'pemasukan':'pengeluaran')+' '+rp(rec.jumlah));closeModal();_saveMsg='Catatan patungan';save();toast('⏳ Catatan patungan diperbarui, menyimpan ke server…')};
+}
+function ptDelEntry(pid,kind,eid){
+  if(ROLE!=='admin')return ptDeny();
+  const p=ptById(pid);if(!p)return;const arr=kind==='m'?p.masuk:p.keluar,t=(arr||[]).find(x=>x.id===eid);if(!t)return;
+  confirmDanger(kind==='m'?'Hapus pemasukan patungan?':'Hapus pengeluaran patungan?',
+    kind==='m'?'Anda akan menghapus pemasukan <b>'+rp(t.jumlah)+'</b> dari <b>'+esc(ptWhoLabel(t))+'</b> ('+fmtTgl(t.tgl)+') pada patungan <b>'+esc(p.nama)+'</b>. Sisa dana patungan ikut berubah.'
+             :'Anda akan menghapus pengeluaran <b>'+esc(t.uraian)+'</b> sebesar <b>'+rp(t.jumlah)+'</b> ('+fmtTgl(t.tgl)+') pada patungan <b>'+esc(p.nama)+'</b>. Sisa dana patungan ikut berubah.',
+    'Ya, hapus',()=>{const i=arr.findIndex(x=>x.id===eid);if(i<0)return;arr.splice(i,1);
+      logAct('Patungan "'+p.nama+'": hapus '+(kind==='m'?'pemasukan '+rp(t.jumlah)+' dari '+ptWhoLabel(t):'pengeluaran '+rp(t.jumlah)+' ('+t.uraian+')'));save();toast('🗑️ Catatan patungan dihapus')});
+}
+function ptClose(pid){
+  if(ROLE!=='admin')return ptDeny();const p=ptById(pid);if(!p)return;const c=ptCalc(p);
+  modal(`<h3>${ic('checkc')}Tutup patungan?</h3><p style="margin:0 0 12px"><b>${esc(p.nama)}</b> — terkumpul ${rp(c.masuk)}, terpakai ${rp(c.keluar)}.</p>
+  ${c.sisa>0?`<div class="alert warn">${ic('alert')}Masih ada <b>sisa dana ${rp(c.sisa)}</b>. Sebelum menutup, pastikan sisa sudah dikembalikan atau dialihkan, lalu catat sebagai pengeluaran (mis. "Sisa dikembalikan") supaya saldo patungan menjadi Rp 0. Bila sisa diserahkan ke Kas RT 03, catat juga di <b>Uang Masuk</b> (kategori Donasi / Sumbangan).</div>`:c.sisa<0?`<div class="alert bad">${ic('alert')}Pengeluaran melebihi dana terkumpul sebesar <b>${rp(-c.sisa)}</b>.</div>`:'<div class="alert ok">Saldo patungan sudah Rp 0.</div>'}
+  <p class="muted small" style="margin:0">Patungan yang ditutup tetap bisa dilihat dan dibuka kembali kapan saja.</p>
+  <div class="btn-row"><button type="button" class="btn" id="ptCloseOk">Tutup patungan</button><button type="button" class="btn ghost" onclick="closeModal()">Batal</button></div>`);
+  $('#ptCloseOk').onclick=()=>{p.status='selesai';p.ditutup=new Date().toISOString();logAct('Patungan "'+p.nama+'": ditutup (sisa '+rp(c.sisa)+')');closeModal();_saveMsg='Patungan ditutup';save();toast('⏳ Patungan ditutup, menyimpan ke server…')};
+}
+function ptReopen(pid){if(ROLE!=='admin')return ptDeny();const p=ptById(pid);if(!p)return;p.status='aktif';delete p.ditutup;logAct('Patungan "'+p.nama+'": dibuka kembali');_saveMsg='Patungan dibuka kembali';save();toast('⏳ Patungan dibuka kembali, menyimpan ke server…')}
+function ptDelete(pid){
+  if(ROLE!=='admin')return ptDeny();const p=ptById(pid);if(!p)return;const c=ptCalc(p);
+  confirmDanger('Hapus patungan ini?','Anda akan menghapus patungan <b>'+esc(p.nama)+'</b> beserta <b>'+(p.masuk||[]).length+' pemasukan ('+rp(c.masuk)+')</b> dan <b>'+(p.keluar||[]).length+' pengeluaran ('+rp(c.keluar)+')</b>. Kas RT 03 tidak terpengaruh. Pertimbangkan <b>Export Excel</b> terlebih dahulu.','Ya, hapus patungan',()=>{
+    const i=ptList().findIndex(x=>x.id===pid);if(i<0)return;ptList().splice(i,1);PT_OPEN=null;logAct('Patungan "'+p.nama+'": dihapus ('+rp(c.masuk)+' masuk, '+rp(c.keluar)+' keluar)');save();toast('🗑️ Patungan dihapus')});
+}
+/* ---------- laporan (admin & pengurus) ---------- */
+function ptWa(pid){
+  const p=ptById(pid);if(!p)return;const c=ptCalc(p),ps=ptPeserta(p);
+  const txt=`*LAPORAN PATUNGAN — ${p.nama.toUpperCase()}*\nDana ini dicatat terpisah dari Kas RT 03.\nMulai: ${fmtTgl(p.tgl)}${p.status==='selesai'?' (sudah ditutup)':''}\n\nTerkumpul: ${rp(c.masuk)} (${ps.length} penyumbang)${+p.target>0?`\nTarget: ${rp(p.target)} (${Math.round(c.masuk/p.target*100)}%)`:''}\nTerpakai: ${rp(c.keluar)}\n*Sisa dana: ${rp(c.sisa)}*\n\n*Rincian pengeluaran:*\n${(p.keluar||[]).slice().sort((a,b)=>String(a.tgl).localeCompare(String(b.tgl))).map(t=>`• ${t.uraian}: ${rp(t.jumlah)}`).join('\n')||'• (belum ada)'}\n\nTerima kasih atas partisipasi warga 🙏\n– ${S.settings.bendahara||'Bendahara'}`;
+  modal(`<h3>${ic('chat')}Teks Laporan Patungan</h3><div class="muted small" style="margin-bottom:8px">Hanya memuat total dan rincian pengeluaran, tanpa nama penyumbang.</div><pre class="wa" id="waTxt">${esc(txt)}</pre><div class="btn-row"><button type="button" class="btn" onclick="copyTxt('waTxt')">${ic('copy')}Salin</button><button type="button" class="btn ghost" onclick="closeModal()">Tutup</button></div>`);
+}
+function ptBelumWa(pid){
+  const p=ptById(pid);if(!p)return;const ids=new Set((p.masuk||[]).filter(t=>t.houseId).map(t=>t.houseId));
+  const L=S.houses.filter(h=>h.status!=='Kosong'&&!ids.has(h.id));
+  const txt=`*INFO PATUNGAN — ${p.nama.toUpperCase()}*\nRumah yang belum tercatat ikut:\n${L.map((h,i)=>`${i+1}. ${h.blok}`).join('\n')||'(semua sudah tercatat)'}\n\nBila sudah transfer, mohon kirim bukti ke Bendahara. Terima kasih 🙏\n– ${S.settings.bendahara||'Bendahara'}`;
+  modal(`<h3>${ic('copy')}Daftar Rumah Belum Ikut</h3><div class="muted small" style="margin-bottom:8px">Hanya blok rumah, tanpa nama, agar lebih santun.</div><pre class="wa" id="waTxt">${esc(txt)}</pre><div class="btn-row"><button type="button" class="btn" onclick="copyTxt('waTxt')">${ic('copy')}Salin</button><button type="button" class="btn ghost" onclick="closeModal()">Tutup</button></div>`);
+}
+function ptExport(pid){
+  const p=ptById(pid);if(!p)return;const c=ptCalc(p);
+  const info=[['Kategori',p.kategori||'-'],['Mulai',fmtTgl(p.tgl)],['Status',p.status==='selesai'?'Selesai':'Aktif']];if(+p.target>0)info.push(['Target dana',rp(p.target)]);if(+p.perOrang>0)info.push(['Nominal per rumah',rp(p.perOrang)]);if(p.ket)info.push(['Catatan',p.ket]);
+  const R=[[{v:'PATUNGAN — '+p.nama.toUpperCase(),s:1}],[{v:'Dana TERPISAH dari Kas RT 03 · '+S.settings.nama,s:7}],[],[H_('Uraian'),H_('Jumlah')],[T_('Total terkumpul'),{v:c.masuk,s:12}],[T_('Total terpakai'),{v:c.keluar,s:10}],[{v:'SISA DANA',s:5},{f:'B5-B6',v:c.sisa,s:6}],[],...info.map(x=>[T_(x[0]),T_(x[1])])];
+  const M=[[{v:'PEMASUKAN — '+p.nama.toUpperCase(),s:1}],[{v:S.settings.nama,s:7}],[],[H_('No'),H_('Tanggal'),H_('Dari'),H_('Blok'),H_('Metode'),H_('Keterangan'),H_('Jumlah')]];
+  const ms=(p.masuk||[]).slice().sort((a,b)=>String(a.tgl).localeCompare(String(b.tgl)));
+  ms.forEach((t,i)=>{const h=t.houseId&&houseById(t.houseId);M.push([C_(i+1),T_(fmtTgl(t.tgl)),T_(h?h.nama:(t.nama||'-')),T_(h?h.blok:'-'),T_(t.metode||''),T_(t.ket||''),M_(t.jumlah)])});
+  const e1=M.length;M.push([{v:'TOTAL PEMASUKAN',s:5},{v:'',s:5},{v:'',s:5},{v:'',s:5},{v:'',s:5},{v:'',s:5},{f:ms.length?`SUM(G5:G${e1})`:'0',v:c.masuk,s:6}]);
+  const K=[[{v:'PENGELUARAN — '+p.nama.toUpperCase(),s:1}],[{v:S.settings.nama,s:7}],[],[H_('No'),H_('Tanggal'),H_('Uraian'),H_('Dibayar ke'),H_('Keterangan'),H_('Jumlah')]];
+  const ks=(p.keluar||[]).slice().sort((a,b)=>String(a.tgl).localeCompare(String(b.tgl)));
+  ks.forEach((t,i)=>K.push([C_(i+1),T_(fmtTgl(t.tgl)),T_(t.uraian),T_(t.penerima||''),T_(t.ket||''),M_(t.jumlah)]));
+  const e2=K.length;K.push([{v:'TOTAL PENGELUARAN',s:5},{v:'',s:5},{v:'',s:5},{v:'',s:5},{v:'',s:5},{f:ks.length?`SUM(F5:F${e2})`:'0',v:c.keluar,s:6}]);
+  const safe=p.nama.replace(/[\\\/:*?"<>|]/g,'-').slice(0,40).trim()||'Patungan';
+  buildXlsx([{name:'Ringkasan',rows:R,cols:[28,40]},{name:'Pemasukan',rows:M,cols:[5,14,30,10,10,30,16],freeze:4},{name:'Pengeluaran',rows:K,cols:[5,14,36,24,28,16],freeze:4}],`Patungan - ${safe} ${todayStr()}.xlsx`);
+  toast('📥 Patungan diexport ke Excel');
+}
+/* ---------- ringkasan di Dashboard (tanpa mengubah saldo kas) ---------- */
+function ptStrip(){
+  const el=$('#ptStrip');if(!el)return;const L=ptList();
+  const nA=L.filter(p=>p.status!=='selesai').length,ts=L.reduce((a,p)=>a+ptCalc(p).sisa,0);
+  if(!L.length||(!nA&&!ts)){el.innerHTML='';return}
+  el.innerHTML=`<button type="button" class="pt-strip" onclick="go('patungan')">${ic('piggy')}<span class="pt-st"><b>Dana patungan (terpisah dari saldo kas)</b><span class="s">${rp(ts)} tercatat dipegang · ${nA} patungan aktif</span></span><span class="small" style="font-weight:600;color:var(--navy);white-space:nowrap">Lihat ${ic('chev')}</span></button>`;
+}
+
 /* ---------- NAV ---------- */
-const TITLES={dash:['Dashboard','Ringkasan posisi kas & iuran'],masuk:['Uang Masuk','Catat iuran warga & pemasukan lain'],keluar:['Uang Keluar','Catat pengeluaran kas beserta detailnya'],iuran:['Status Iuran','Siapa sudah bayar, siapa menunggak'],warga:['Data Warga','Daftar rumah tetap & nama penghuni'],laporan:['Laporan & Export','Laporan bulanan/tahunan ke Excel & PDF'],setting:['Pengaturan & Backup','Saldo awal, template, backup & import Excel'],log:['Riwayat Aktivitas','Jejak perubahan data oleh admin'],akun:['Akun Warga','Login warga per rumah']};
+const TITLES={patungan:['Patungan Dadakan','Iuran dadakan di luar Kas RT 03'],dash:['Dashboard','Ringkasan posisi kas & iuran'],masuk:['Uang Masuk','Catat iuran warga & pemasukan lain'],keluar:['Uang Keluar','Catat pengeluaran kas beserta detailnya'],iuran:['Status Iuran','Siapa sudah bayar, siapa menunggak'],warga:['Data Warga','Daftar rumah tetap & nama penghuni'],laporan:['Laporan & Export','Laporan bulanan/tahunan ke Excel & PDF'],setting:['Pengaturan & Backup','Saldo awal, template, backup & import Excel'],log:['Riwayat Aktivitas','Jejak perubahan data oleh admin'],akun:['Akun Warga','Login warga per rumah']};
 let PAGE='dash';
 document.querySelectorAll('#nav button[data-p]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
 function go(p){if(ROLE!=='admin'&&p==='akun'){toast('⚠️ Halaman Akun Warga hanya dapat diakses Admin');p='dash'}if(!TITLES[p])p='dash';PAGE=p;closeDrawer();
@@ -1505,7 +1815,7 @@ function go(p){if(ROLE!=='admin'&&p==='akun'){toast('⚠️ Halaman Akun Warga h
   $('#pageTitle').textContent=TITLES[p][0];$('#tbTitle').textContent=TITLES[p][0];$('#pageSub').textContent=TITLES[p][1]+' · '+S.settings.nama;document.title=TITLES[p][0]+' — Kas RT 03';renderAll();window.scrollTo(0,0);if(LOADED)$('#mainContent').focus({preventScroll:true})}
 ['#yearSel','#yearSelM'].forEach(s=>$(s).addEventListener('change',e=>{S.settings.tahun=+e.target.value;ROLE==='admin'?save():renderAll()}));
 /* ---------- RENDER ALL ---------- */
-function updSub(){if(!TITLES[PAGE])return;$('#pageSub').textContent=TITLES[PAGE][1]+' · '+S.settings.nama+' · Tahun buku '+Y()+' · Data per '+fmtWaktu(S.meta.updated);$('#tbSub').textContent='RT 03 / RW 24 · Vila Dago Pamulang · Data per '+fmtWaktu(S.meta.updated)}
+function updSub(){if(!TITLES[PAGE])return;$('#pageSub').textContent=TITLES[PAGE][1]+' · '+S.settings.nama+(PAGE==='patungan'?'':' · Tahun buku '+Y())+' · Data per '+fmtWaktu(S.meta.updated);$('#tbSub').textContent='RT 03 / RW 24 · Vila Dago Pamulang · Data per '+fmtWaktu(S.meta.updated)}
 function renderAll(){
   const ys=yearsAvailable();const yo=ys.map(y=>`<option ${y===Y()?'selected':''}>${y}</option>`).join('');$('#yearSel').innerHTML=yo;$('#yearSelM').innerHTML=yo;
   buildMnav();updSub();$('#sideFoot').innerHTML=`${esc(ME?.email||'')}<br>Bendahara: <b>${esc(S.settings.bendahara||'-')}</b><br>Update: ${S.meta.updated?new Date(S.meta.updated).toLocaleString('id-ID'):'-'}<br>Backup terakhir: ${S.meta.lastBackup?new Date(S.meta.lastBackup).toLocaleDateString('id-ID'):'<span style="color:#FFD27A">belum pernah</span>'}`;
@@ -1514,7 +1824,7 @@ function renderAll(){
   const lb=S.meta.lastBackup?new Date(S.meta.lastBackup):null;
   if(ROLE==='admin'&&(!lb||(Date.now()-lb)>30*864e5))ga+=`<div class="alert bad">🛟 Sudah lebih dari 30 hari (atau belum pernah) backup. <a href="#" onclick="doBackup();return false">Download backup sekarang</a></div>`;
   $('#globalAlert').innerHTML=ga;
-  ({dash:rDash,masuk:rMasuk,keluar:rKeluar,iuran:rIuran,warga:rWarga,laporan:rLaporan,setting:rSetting,log:rLog,akun:rAkun})[PAGE]();
+  ({patungan:rPatungan,dash:rDash,masuk:rMasuk,keluar:rKeluar,iuran:rIuran,warga:rWarga,laporan:rLaporan,setting:rSetting,log:rLog,akun:rAkun})[PAGE]();
 }
 /* ---------- DASHBOARD ---------- */
 function rDash(){
@@ -1528,7 +1838,7 @@ function rDash(){
    +kp('ok','up',`Kas masuk ${BULAN[cm]} ${y}`,rp(r[cm].masuk),`Total ${y}: ${rp(tm)}`)
    +kp('bad','down',`Kas keluar ${BULAN[cm]} ${y}`,rp(r[cm].keluar),`Total ${y}: ${rp(tk)}`)
    +kp('warn','coins',`Tunggakan s.d. ${BULAN[cm]}`,rp(totTung),`${nTung} dari ${S.houses.length} rumah`);
-  $('#chartYear').textContent=y;drawChart(r);
+  $('#chartYear').textContent=y;drawChart(r);ptStrip();
   const c={ok:0,warn:0,bad:0,none:0};st.forEach(s=>c[s.status]++);
   const lun12=st.filter(s=>s.cover>=12).length,n=S.houses.length;
   const row=(icn,tc,l,v,col)=>`<div class="srow"><div class="srow-h"><span class="srow-l t-${tc}">${ic(icn)}<span style="color:var(--ink)">${l}</span></span><b>${v} rumah</b></div><div class="bar"><div style="width:${n?v/n*100:0}%;background:${col}"></div></div></div>`;
@@ -1884,7 +2194,7 @@ function rSetting(){const st=S.settings;$('#stNama').value=st.nama||'';$('#stKet
   $('#stYearLbl').textContent=Y();const sa=st.saldoAwal?.[Y()];$('#stSaldo').value=(sa!==undefined&&sa!==null&&sa!=='')?num(sa):'';
   $('#stSaldo').placeholder='otomatis: '+num(saldoAwalTahun(Y()));
   $('#stRutin').value=(st.rutin||[]).map(r=>r.join(' | ')).join('\n');
-  document.querySelectorAll('#p-setting input,#p-setting textarea').forEach(e=>e.disabled=ROLE!=='admin');$('#bkInfo').innerHTML=`Isi data: ${S.houses.length} rumah · ${S.masuk.length} transaksi masuk · ${S.keluar.length} transaksi keluar`}
+  document.querySelectorAll('#p-setting input,#p-setting textarea').forEach(e=>e.disabled=ROLE!=='admin');$('#bkInfo').innerHTML=`Isi data: ${S.houses.length} rumah · ${S.masuk.length} transaksi masuk · ${S.keluar.length} transaksi keluar · ${(S.patungan||[]).length} patungan`}
 $('#stSave').onclick=()=>{const st=S.settings;st.nama=$('#stNama').value.trim()||st.nama;st.ketua=$('#stKetua').value.trim();st.bendahara=$('#stBend').value.trim();st.rekening=$('#stRek').value.trim();st.waBendahara=$('#stWa').value.trim();
   st.saldoAwal=st.saldoAwal||{};if($('#stSaldo').value.trim()==='')delete st.saldoAwal[Y()];else st.saldoAwal[Y()]=parseNum($('#stSaldo').value);
   st.rutin=$('#stRutin').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]).map(a=>[a[0],a[1]||'Lain-lain',parseNum(a[2])]);
@@ -1893,8 +2203,8 @@ function doBackup(){if(ROLE==='admin'){S.meta.lastBackup=new Date().toISOString(
   download(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),`Backup Kas RT03 ${todayStr()}.json`);renderAll();toast('🛟 Backup diunduh, simpan ke OneDrive ya')}
 $('#bkSave').onclick=doBackup;$('#bkLoad').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.houses||!d.masuk||!d.keluar)throw 0;
-  if(confirm(`Restore backup ini? (${d.houses.length} rumah, ${d.masuk.length} masuk, ${d.keluar.length} keluar). Data saat ini akan diganti.`)){S=d;S.meta=S.meta||{};logAct('Restore data dari file backup');_saveMsg='Restore backup';save();toast('⏳ Backup di-restore, menyimpan ke server…')}}catch(x){alert('File backup tidak valid')}};rd.readAsText(f);e.target.value=''};
-$('#rsAll').onclick=()=>{if(confirm('Hapus SEMUA transaksi masuk & keluar? Data rumah tetap. (backup dulu!)')&&confirm('Yakin? Tindakan ini tidak bisa dibatalkan.')){logAct('Kosongkan semua transaksi');S.masuk=[];S.keluar=[];S.meta.seeded=false;save();toast('🗑️ Semua transaksi dihapus')}};
+  if(confirm(`Restore backup ini? (${d.houses.length} rumah, ${d.masuk.length} masuk, ${d.keluar.length} keluar). Data saat ini akan diganti.`)){const _pt=S.patungan;S=d;S.meta=S.meta||{};if(!Array.isArray(S.patungan))S.patungan=Array.isArray(_pt)?_pt:[];logAct('Restore data dari file backup');_saveMsg='Restore backup';save();toast('⏳ Backup di-restore, menyimpan ke server…')}}catch(x){alert('File backup tidak valid')}};rd.readAsText(f);e.target.value=''};
+$('#rsAll').onclick=()=>{if(confirm('Hapus SEMUA transaksi masuk & keluar Kas RT? Data rumah dan catatan Patungan tetap. (backup dulu!)')&&confirm('Yakin? Tindakan ini tidak bisa dibatalkan.')){logAct('Kosongkan semua transaksi');S.masuk=[];S.keluar=[];S.meta.seeded=false;save();toast('🗑️ Semua transaksi dihapus')}};
 /* ---------- IMPORT EXCEL ---------- */
 $('#imBtn').onclick=()=>$('#imFile').click();
 $('#imFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
