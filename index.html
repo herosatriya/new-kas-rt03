@@ -155,7 +155,7 @@ tfoot td{font-weight:700;background:#F3F7FB;position:sticky;bottom:0}
 
 /* ================= AUTH (login / setup / loading) ================= */
 /* Latar: 2 layer <img> (crossfade) dipilih otomatis per jam WIB + tema admin. data-bucket = night|sunset|day, data-view = load|setup|landing|login */
-#authBg{position:fixed;inset:0;z-index:300;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--navy-d)}
+#authBg{position:fixed;inset:0;z-index:300;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:contain;touch-action:pan-x;background:var(--navy-d)}
 .auth-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:var(--navy-d)}
 .auth-scene .sl{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,filter .35s ease,transform .35s ease}
 .auth-scene .sl.on{opacity:1}
@@ -167,7 +167,7 @@ tfoot td{font-weight:700;background:#F3F7FB;position:sticky;bottom:0}
 .auth-shade{position:fixed;inset:0;pointer-events:none;transition:background .35s ease;
   background:linear-gradient(180deg,rgba(10,43,73,.82) 0%,rgba(10,43,73,.55) 26%,rgba(10,43,73,.08) 46%,rgba(10,43,73,0) 58%,rgba(10,43,73,.35) 76%,rgba(10,43,73,.78) 100%)}
 #authBg[data-bucket="day"] .auth-shade{background:linear-gradient(180deg,rgba(246,250,253,.94) 0%,rgba(240,247,252,.80) 24%,rgba(240,247,252,.25) 40%,rgba(255,255,255,0) 50%,rgba(10,43,73,0) 64%,rgba(10,43,73,.30) 80%,rgba(10,43,73,.62) 100%)}
-.auth-wrap{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+.auth-wrap{position:relative;z-index:1;height:100%;max-height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;justify-content:space-between;gap:20px;
   padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
 .ab-logo{width:150px;height:auto;display:block}
@@ -380,6 +380,10 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
 .vd-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,43,73,.90) 0%,rgba(10,43,73,.62) 52%,rgba(10,43,73,.22) 100%),linear-gradient(180deg,rgba(10,43,73,.18) 0%,rgba(10,43,73,.62) 100%)}
 .vh-in{max-width:720px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 46px;min-height:226px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .vh-top{display:flex;align-items:center;gap:12px;min-height:52px}
+.vh-top .w-home-logout{margin-left:auto;display:none;align-items:center;gap:6px;white-space:nowrap}
+.w-head.home-view .vh-top .w-home-logout{display:inline-flex}
+.w-home-link{border:0;cursor:pointer;color:#fff;flex:0 0 auto}
+.w-home-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .vh-logo{width:164px;height:auto;display:block}
 .vh-id{display:flex;align-items:center;gap:12px;min-width:0}
 .vh-id .tile{width:48px;height:48px;background:rgba(255,255,255,.16)}
@@ -769,9 +773,9 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
 <div id="wargaApp">
   <header class="w-head vd-hero hero" id="wHead">
     <div class="vh-in">
-      <div class="vh-top"><img class="vh-logo" data-src="E" alt="Vila Dago Pamulang" width="560" height="298"></div>
+      <div class="vh-top"><img class="vh-logo" data-src="E" alt="Vila Dago Pamulang" width="560" height="298"><button type="button" class="btn sec sm w-home-logout" id="wHomeLogout" onclick="logout()" aria-label="Logout">Logout <svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg></button></div>
       <div class="vh-id">
-        <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span>
+        <button type="button" class="tile w-home-link" onclick="wGo('home')" aria-label="Kembali ke Beranda" title="Kembali ke Beranda"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></button>
         <div class="vh-t"><b id="wNama">Kas RT 03 · RW 24</b><small id="wSub"></small></div>
         <div class="vh-year"><label class="sr" for="wYear">Tahun</label><select id="wYear"></select></div>
       </div>
@@ -839,7 +843,6 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
       <button class="btn sec sm ro-only" onclick="loadState()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Muat ulang</button>
       <span id="syncStat" class="adm" role="status" aria-live="polite">—</span>
       <div class="yearsel"><label for="yearSel">Tahun buku</label><select id="yearSel"></select></div>
-      <span class="avatar" id="avatar" role="img" aria-label="Akun"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>
     </div>
   </header>
   <main id="mainContent" tabindex="-1">
@@ -1323,7 +1326,7 @@ async function loadState(){
   if(ROLE==='admin')publishAll(true);else toast('👁️ Mode Pengurus: bisa lihat & export, tidak bisa mengubah data');
 }
 function buildMnav(){$('#roleChip').innerHTML=ic(ROLE==='admin'?'shield':'eye')+(ROLE==='admin'?'Admin · Bendahara':'Pengurus · lihat saja');
-  const em=ME?.email||'';$('#mIdent').textContent=(ROLE==='admin'?'Admin':'Pengurus')+' · '+em;$('#mIdent').title=$('#mIdent').textContent;$('#avatar').setAttribute('aria-label','Akun: '+em)}
+  const em=ME?.email||'';$('#mIdent').textContent=(ROLE==='admin'?'Admin':'Pengurus')+' · '+em;$('#mIdent').title=$('#mIdent').textContent}
 async function logout(force){
   if(!force&&!confirm(DIRTY?'Ada perubahan yang BELUM tersimpan ke server. Tetap keluar? (salinan di perangkat ini tetap disimpan)':'Keluar dari aplikasi?'))return;
   LOADED=false;if(ROLE!=='admin'||!DIRTY)localStorage.removeItem(KEY);
@@ -1524,7 +1527,7 @@ async function loadWarga(){
 document.querySelectorAll('.w-nav button').forEach(b=>b.onclick=()=>wGo(b.dataset.w));
 $('#wYear').onchange=e=>{WY=+e.target.value;WKM='';wGo(WPAGE)};
 function wGo(p){WPAGE=p;document.querySelectorAll('.w-nav button').forEach(b=>{const on=b.dataset.w===p;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});document.title=({home:'Beranda',keluar:'Uang Keluar',iuran:'Iuran Saya',akun:'Akun'})[p]+' — Kas RT 03';
-  const hd=$('#wHead');hd.classList.toggle('hero',p==='home');hd.classList.toggle('compact',p!=='home');
+  const hd=$('#wHead');hd.classList.toggle('hero',p==='home');hd.classList.toggle('compact',p!=='home');hd.classList.toggle('home-view',p==='home');
   ({home:wHome,keluar:wKeluar,iuran:wIuran,akun:wAkun})[p]();$('#wMain').insertAdjacentHTML('afterbegin','<h1 class="sr">'+({home:'Beranda',keluar:'Uang Keluar',iuran:'Iuran Saya',akun:'Akun'})[p]+'</h1>');window.scrollTo(0,0);$('#wMain').focus({preventScroll:true})}
 function myIuran(y){if(!WROW)return null;const d=WROW.data,grid=Array(12).fill(0);
   d.tx.forEach(t=>{if(yOf(t.tgl)===y)grid[mOf(t.tgl)]+=+t.jumlah});
