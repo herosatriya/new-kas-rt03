@@ -467,6 +467,22 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
 .komp-r span{display:flex;align-items:center;gap:10px;min-width:0}
 .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto;display:inline-block}
 
+
+/* Kontak Pengurus RT03 — ringkas, tanpa ikon atau preview pesan */
+.contact-panel h2{display:block;margin:0 0 8px;font-size:1.25rem;letter-spacing:-.02em;color:var(--ink)}
+.contact-desc{margin:0 0 20px;color:var(--ink2);font-size:.9375rem;line-height:1.55;max-width:48rem}
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contact-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#F4F8FD}
+.contact-treasurer{background:#F2F9F5;border-color:#DCEFE4}
+.contact-role{font-size:.8125rem;font-weight:700;letter-spacing:.055em;text-transform:uppercase;color:#315F89;line-height:1.4}
+.contact-treasurer .contact-role{color:#24764F}
+.contact-name{font-size:clamp(1rem,4.2vw,1.25rem);font-weight:700;line-height:1.3;letter-spacing:-.025em;color:#172B3A;overflow-wrap:anywhere;margin:8px 0 22px}
+.contact-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:auto;padding:12px 10px;border-radius:10px;text-decoration:none;font-size:.9375rem;font-weight:700;line-height:1.25}
+.contact-action:hover{filter:brightness(.96)}
+.contact-unavailable{font-size:.8125rem;color:var(--ink2);line-height:1.4;margin-top:auto}
+@media(max-width:390px){.contact-grid{gap:8px}.contact-card{padding:12px}.contact-name{font-size:1rem;margin-bottom:16px}.contact-action{font-size:.8125rem;padding:10px 6px}}
+@media(max-width:330px){.contact-grid{grid-template-columns:minmax(0,1fr)}}
+
 /* ================= RESPONSIVE ================= */
 @media (max-width:1279px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1199px){.g-form{grid-template-columns:minmax(0,1fr)}.sidebar{--sbw:232px}}
@@ -1010,7 +1026,7 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
         <p class="muted small ro-only" style="margin:0">Hanya-baca untuk Pengurus.</p>
         <div class="row2"><div><label for="stNama">Nama lingkungan</label><input id="stNama"></div><div><label for="stKetua">Ketua RT</label><input id="stKetua"></div></div>
         <div class="row2"><div><label for="stBend">Bendahara</label><input id="stBend"></div><div><label for="stRek">No. rekening kas (untuk teks WA)</label><input id="stRek" placeholder="mis. Bank ABC 1234567890 a.n. Nama Pemilik" aria-describedby="stRekHelp"><div class="help" id="stRekHelp">Format: <b>Bank ABC 1234567890 a.n. Nama Pemilik</b> (contoh saja — isi dengan rekening yang sebenarnya). Dibaca otomatis oleh halaman Cara Bayar warga (tombol Salin hanya menyalin nomor).</div></div></div>
-        <label for="stWa">No. WhatsApp bendahara</label><input id="stWa" placeholder="08xxxxxxxxxx" inputmode="tel" aria-describedby="stWaHelp"><div class="help" id="stWaHelp">Dipakai untuk tombol konfirmasi bayar (warga) dan Tanya Admin (pengurus).</div>
+        <div class="row2"><div><label for="stWaKetua">No. WhatsApp Ketua RT</label><input id="stWaKetua" placeholder="08xxxxxxxxxx" inputmode="tel" aria-describedby="stWaKetuaHelp"><div class="help" id="stWaKetuaHelp">Dipakai untuk tombol Kontak Ketua RT 03 di akun warga.</div></div><div><label for="stWa">No. WhatsApp Bendahara</label><input id="stWa" placeholder="08xxxxxxxxxx" inputmode="tel" aria-describedby="stWaHelp"><div class="help" id="stWaHelp">Dipakai untuk konfirmasi pembayaran, Tanya Admin, dan Kontak Bendahara.</div></div></div>
         <label for="stSaldo">Saldo kas awal 1 Januari <span id="stYearLbl"></span> (Rp)</label><input id="stSaldo" inputmode="numeric" aria-describedby="stSaldoHelp">
         <div class="help" id="stSaldoHelp">Kosongkan untuk tahun baru agar otomatis meneruskan saldo akhir tahun sebelumnya.</div>
         <label for="stRutin">Template pengeluaran rutin</label>
@@ -1208,7 +1224,7 @@ const fmtTgl=t=>{if(!t)return'';const[y,m,d]=t.split('-');return +d+' '+BLN[+m-1
 const yOf=t=>+t.slice(0,4), mOf=t=>+t.slice(5,7)-1;
 function defaultState(){
   return {
-    settings:{nama:'RT 03 / RW 24 Vila Dago Cluster Kintamani',ketua:'',bendahara:'Hero Satriya Supangat',rekening:'',tahun:2026,saldoAwal:{},batasRiwayatIuranWarga:1,
+    settings:{nama:'RT 03 / RW 24 Vila Dago Cluster Kintamani',ketua:'Aam Mucharam',bendahara:'Hero Supangat',rekening:'',tahun:2026,saldoAwal:{},batasRiwayatIuranWarga:1,
       rutin:[['Iuran RW','Iuran RW',3520000],['Iuran Sampah','Kebersihan & Sampah',1600000],['Potong Rumput','Fasilitas & Perawatan',250000],['Listrik Pos','Utilitas (Listrik/Air)',120000],['Uang Kopi Security','Keamanan',200000]]},
     houses:JSON.parse(JSON.stringify(SEED.houses)),
     masuk:JSON.parse(JSON.stringify(SEED.masuk)),
@@ -1268,7 +1284,7 @@ function buildPublic(){
       keluar:S.keluar.filter(t=>yOf(t.tgl)===y).sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,kategori:t.kategori,uraian:t.uraian,jumlah:+t.jumlah,penerima:t.penerima||''}))};
   });
   const s=S.settings;
-  return {nama:s.nama,bendahara:s.bendahara,ketua:s.ketua,rekening:s.rekening,wa:s.waBendahara||'',batasRiwayatIuranWarga:[1,3,5].includes(+s.batasRiwayatIuranWarga)?+s.batasRiwayatIuranWarga:1,updated:S.meta.updated||new Date().toISOString(),years};
+  return {nama:s.nama,bendahara:s.bendahara,ketua:s.ketua,rekening:s.rekening,wa:s.waBendahara||'',waKetua:s.waKetua||'',batasRiwayatIuranWarga:[1,3,5].includes(+s.batasRiwayatIuranWarga)?+s.batasRiwayatIuranWarga:1,updated:S.meta.updated||new Date().toISOString(),years};
 }
 function buildWargaRows(){
   const seen=new Set(),rows=[],now=new Date().toISOString();
@@ -1755,7 +1771,22 @@ function wIuran(){
 function wAkun(){
   $('#wMain').innerHTML=`<div class="w-card"><h2>👤 Akun Saya</h2><div class="w-item"><span>Login</span><b style="overflow-wrap:anywhere;text-align:right">${esc(ME.email)}</b></div><div class="w-item"><span>Kode rumah</span><b>${esc((ME.email||'').split('@')[0].toUpperCase())}</b></div>${WROW?`<div class="w-item"><span>Blok rumah</span><b>${esc(WROW.data.blok)}</b></div><div class="w-item"><span>Penghuni</span><b style="text-align:right">${esc(WROW.data.nama)}</b></div>`:''}
    <div class="btn-row"><button class="btn" onclick="gantiPassword()">🔑 Ganti Password</button><button class="btn sec" onclick="logout()">🚪 Logout</button></div></div>
-  <div class="w-card"><h2>📞 Kontak Bendahara</h2><div>${esc(PUB.bendahara||'-')}</div>${PUB.wa?`<div class="btn-row"><a class="btn ok" target="_blank" href="${waLink(PUB.wa,'Halo '+(PUB.bendahara||'Bendahara')+', saya '+(WROW?WROW.data.nama+' ('+WROW.data.blok+')':'')+' ingin bertanya soal kas RT 03.')}">💬 Chat WhatsApp</a></div>`:''}</div>
+  <section class="w-card contact-panel" aria-labelledby="contactTitle">
+    <h2 id="contactTitle">Kontak Pengurus RT03</h2>
+    <p class="contact-desc">Hubungi pengurus untuk pertanyaan atau informasi terkait lingkungan dan kas RT03.</p>
+    <div class="contact-grid">
+      <article class="contact-card contact-chair">
+        <div class="contact-role">Ketua RT 03</div>
+        <div class="contact-name">${esc(PUB.ketua||'Nama Ketua RT belum diatur')}</div>
+        ${PUB.waKetua?`<a class="btn ok contact-action" target="_blank" rel="noopener noreferrer" href="${waLink(PUB.waKetua,`Halo Pak RT, saya ${WROW?.data?.nama||' [Nama]'} warga dari rumah nomor ${WROW?.data?.blok||' [Nomor Rumah]'} mau menanyakan perihal lingkungan RT03`)}">Chat Ketua RT</a>`:'<div class="contact-unavailable">Nomor WhatsApp Ketua RT belum diatur.</div>'}
+      </article>
+      <article class="contact-card contact-treasurer">
+        <div class="contact-role">Bendahara RT 03</div>
+        <div class="contact-name">${esc(PUB.bendahara||'Nama Bendahara belum diatur')}</div>
+        ${PUB.wa?`<a class="btn ok contact-action" target="_blank" rel="noopener noreferrer" href="${waLink(PUB.wa,`Halo Pak Bendahara RT, saya ${WROW?.data?.nama||' [Nama]'} warga dari rumah nomor ${WROW?.data?.blok||' [Nomor Rumah]'} mau menanyakan perihal Kas RT03`)}">Chat Bendahara</a>`:'<div class="contact-unavailable">Nomor WhatsApp Bendahara belum diatur.</div>'}
+      </article>
+    </div>
+  </section>
   <div class="w-card small muted">Data terakhir diperbarui bendahara: ${fmtWaktu(PUB.updated)}.<br>Tips: tambahkan web ini ke layar utama HP lewat menu browser ⋮ → <b>Tambahkan ke layar utama</b>.</div>`;
 }
 $('#modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal()});
@@ -2592,12 +2623,12 @@ $('#lpExpThn').onclick=async()=>{
     {name:'Pengeluaran per Kategori',rows:K,cols:[26,...BLN.map(()=>13),16],freeze:3},sheetMasuk(allIn,`SEMUA KAS MASUK ${y}`),sheetKeluar(allOut,`SEMUA KAS KELUAR ${y}`)],`Laporan Kas RT03 - Tahun ${y}.xlsx`);
   toast('📥 Laporan tahunan '+y+' diexport ke Excel')};
 /* ---------- SETTINGS ---------- */
-function rSetting(){const st=S.settings;$('#stNama').value=st.nama||'';$('#stKetua').value=st.ketua||'';$('#stBend').value=st.bendahara||'';$('#stRek').value=st.rekening||'';$('#stWa').value=st.waBendahara||'';
+function rSetting(){const st=S.settings;$('#stNama').value=st.nama||'';$('#stKetua').value=st.ketua||'';$('#stBend').value=st.bendahara||'';$('#stRek').value=st.rekening||'';$('#stWaKetua').value=st.waKetua||'';$('#stWa').value=st.waBendahara||'';
   $('#stYearLbl').textContent=Y();const sa=st.saldoAwal?.[Y()];$('#stSaldo').value=(sa!==undefined&&sa!==null&&sa!=='')?num(sa):'';
   $('#stSaldo').placeholder='otomatis: '+num(saldoAwalTahun(Y()));
   $('#stRutin').value=(st.rutin||[]).map(r=>r.join(' | ')).join('\n');
   document.querySelectorAll('#p-setting input,#p-setting textarea').forEach(e=>e.disabled=ROLE!=='admin');$('#bkInfo').innerHTML=`Isi data: ${S.houses.length} rumah · ${S.masuk.length} transaksi masuk · ${S.keluar.length} transaksi keluar · ${(S.patungan||[]).length} patungan`}
-$('#stSave').onclick=()=>{const st=S.settings;st.nama=$('#stNama').value.trim()||st.nama;st.ketua=$('#stKetua').value.trim();st.bendahara=$('#stBend').value.trim();st.rekening=$('#stRek').value.trim();st.waBendahara=$('#stWa').value.trim();
+$('#stSave').onclick=()=>{const st=S.settings;st.nama=$('#stNama').value.trim()||st.nama;st.ketua=$('#stKetua').value.trim();st.bendahara=$('#stBend').value.trim();st.rekening=$('#stRek').value.trim();st.waKetua=$('#stWaKetua').value.trim();st.waBendahara=$('#stWa').value.trim();
   st.saldoAwal=st.saldoAwal||{};if($('#stSaldo').value.trim()==='')delete st.saldoAwal[Y()];else st.saldoAwal[Y()]=parseNum($('#stSaldo').value);
   st.rutin=$('#stRutin').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]).map(a=>[a[0],a[1]||'Lain-lain',parseNum(a[2])]);
   logAct('Ubah pengaturan');_saveMsg='Pengaturan';save();toast('⏳ Pengaturan dicatat, menyimpan ke server…')};
