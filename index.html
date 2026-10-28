@@ -954,6 +954,15 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
   </section>
   <!-- LAPORAN -->
   <section class="page" id="p-laporan" aria-labelledby="pageTitle">
+    <div class="card adm">
+      <h2>Pengaturan Riwayat Iuran Warga</h2>
+      <p class="muted small">Atur rentang tahun riwayat pembayaran yang tersedia pada akun Warga. Perubahan akan diterapkan saat data warga dipublikasikan.</p>
+      <div class="filters"><label for="lpIuranHistoryYears">Warga dapat melihat riwayat iuran</label>
+        <select id="lpIuranHistoryYears" aria-label="Batas riwayat iuran warga"><option value="1">Hanya tahun berjalan</option><option value="3">3 tahun terakhir</option><option value="5">5 tahun terakhir</option></select>
+        <button class="btn" id="lpSaveIuranHistory">Simpan pengaturan</button>
+      </div>
+      <div class="small muted" id="lpIuranHistoryHelp">Batas tahun dihitung berdasarkan tahun kalender saat ini.</div>
+    </div>
     <div class="card">
       <h2>Laporan Bulanan</h2>
       <div class="filters"><label class="sr" for="lpBln">Pilih bulan laporan</label><select id="lpBln"></select>
@@ -1196,7 +1205,7 @@ const fmtTgl=t=>{if(!t)return'';const[y,m,d]=t.split('-');return +d+' '+BLN[+m-1
 const yOf=t=>+t.slice(0,4), mOf=t=>+t.slice(5,7)-1;
 function defaultState(){
   return {
-    settings:{nama:'RT 03 / RW 24 Vila Dago Cluster Kintamani',ketua:'',bendahara:'Hero Satriya Supangat',rekening:'',tahun:2026,saldoAwal:{},
+    settings:{nama:'RT 03 / RW 24 Vila Dago Cluster Kintamani',ketua:'',bendahara:'Hero Satriya Supangat',rekening:'',tahun:2026,saldoAwal:{},batasRiwayatIuranWarga:1,
       rutin:[['Iuran RW','Iuran RW',3520000],['Iuran Sampah','Kebersihan & Sampah',1600000],['Potong Rumput','Fasilitas & Perawatan',250000],['Listrik Pos','Utilitas (Listrik/Air)',120000],['Uang Kopi Security','Keamanan',200000]]},
     houses:JSON.parse(JSON.stringify(SEED.houses)),
     masuk:JSON.parse(JSON.stringify(SEED.masuk)),
@@ -1256,13 +1265,15 @@ function buildPublic(){
       keluar:S.keluar.filter(t=>yOf(t.tgl)===y).sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,kategori:t.kategori,uraian:t.uraian,jumlah:+t.jumlah,penerima:t.penerima||''}))};
   });
   const s=S.settings;
-  return {nama:s.nama,bendahara:s.bendahara,ketua:s.ketua,rekening:s.rekening,wa:s.waBendahara||'',updated:S.meta.updated||new Date().toISOString(),years};
+  return {nama:s.nama,bendahara:s.bendahara,ketua:s.ketua,rekening:s.rekening,wa:s.waBendahara||'',batasRiwayatIuranWarga:[1,3,5].includes(+s.batasRiwayatIuranWarga)?+s.batasRiwayatIuranWarga:1,updated:S.meta.updated||new Date().toISOString(),years};
 }
 function buildWargaRows(){
   const seen=new Set(),rows=[],now=new Date().toISOString();
+  const jumlahTahun=[1,3,5].includes(+S.settings.batasRiwayatIuranWarga)?+S.settings.batasRiwayatIuranWarga:1;
+  const tahunSekarang=new Date().getFullYear(),tahunMinimum=tahunSekarang-jumlahTahun+1;
   S.houses.forEach(h=>{const ak=akunOf(h);if(!ak||seen.has(ak))return;seen.add(ak);
     rows.push({akun:ak,updated_at:now,data:{blok:h.blok,nama:h.nama,tarif:+h.tarif||0,status:h.status,
-      tx:S.masuk.filter(t=>t.houseId===h.id&&t.kategori==='Iuran Warga').sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,jumlah:+t.jumlah,metode:t.metode||'',ket:t.ket||''}))}})});
+      tx:S.masuk.filter(t=>t.houseId===h.id&&t.kategori==='Iuran Warga'&&yOf(t.tgl)>=tahunMinimum&&yOf(t.tgl)<=tahunSekarang).sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,jumlah:+t.jumlah,metode:t.metode||'',ket:t.ket||''}))}})});
   return rows;
 }
 async function publishAll(silent){
@@ -1504,7 +1515,7 @@ async function loadWarga(){
   if(p.error||w.error){showLoad('❌ Gagal ambil data: '+esc((p.error||w.error).message)+'<div class="btn-row"><button class="btn" onclick="loadWarga()">Coba lagi</button><button class="btn sec" onclick="logout(true)">Logout</button></div>');return}
   if(!p.data){showLoad('ℹ️ Data kas belum dipublikasikan oleh bendahara. Coba lagi nanti.<br><br><button class="btn sec" onclick="logout(true)">Logout</button>');return}
   PUB=p.data.data;const ak=(ME.email||'').split('@')[0];WROW=(w.data||[]).find(r=>r.akun===ak)||null;
-  const ys=Object.keys(PUB.years).map(Number).sort();const cy=new Date().getFullYear();WY=ys.includes(cy)?cy:ys[ys.length-1];
+  const cy=new Date().getFullYear(),limit=[1,3,5].includes(+PUB.batasRiwayatIuranWarga)?+PUB.batasRiwayatIuranWarga:1,minYear=cy-limit+1;const ys=Object.keys(PUB.years).map(Number).filter(y=>y>=minYear&&y<=cy).sort();WY=ys.includes(cy)?cy:(ys[ys.length-1]||cy);
   $('#wYear').innerHTML=ys.map(y=>`<option ${y===WY?'selected':''}>${y}</option>`).join('');
   $('#authBg').style.display='none';document.querySelector('.app').style.display='none';$('#wargaApp').style.display='block';
   $('#wNama').textContent='Kas RT 03 · RW 24';$('#wSub').textContent=WROW?WROW.data.blok+' · '+WROW.data.nama:ME.email;$('#wSub').title=$('#wSub').textContent;
@@ -2420,6 +2431,8 @@ function dataBulan(y,m){
   return {r,mi,ko,katIn,katOut,nRumah:new Set(mi.filter(t=>t.houseId).map(t=>t.houseId)).size};
 }
 function rLaporan(){
+  const historySelect=$('#lpIuranHistoryYears');if(historySelect)historySelect.value=String([1,3,5].includes(+S.settings.batasRiwayatIuranWarga)?+S.settings.batasRiwayatIuranWarga:1);
+  const historyBtn=$('#lpSaveIuranHistory');if(historyBtn)historyBtn.onclick=()=>{if(ROLE!=='admin')return;const v=+$('#lpIuranHistoryYears').value;if(![1,3,5].includes(v)){toast('Pilihan batas tahun tidak valid');return}S.settings.batasRiwayatIuranWarga=v;logAct('Ubah batas riwayat iuran warga menjadi '+(v===1?'tahun berjalan':v+' tahun terakhir'));_saveMsg='Batas riwayat iuran warga';save();toast('Pengaturan batas riwayat disimpan; data warga sedang dipublikasikan')};
   const y=Y();const sel=$('#lpBln');const cur=sel.value;sel.innerHTML=BULAN.map((b,i)=>`<option value="${i}">${b} ${y}</option>`).join('');sel.value=cur!==''?cur:Math.max(0,bulanBerjalan(y));
   const m=+sel.value,d=dataBulan(y,m);
   $('#lpSummary').innerHTML=`<div class="card" style="margin:0"><h3>Ringkasan ${BULAN[m]} ${y}</h3>
