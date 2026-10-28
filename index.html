@@ -822,7 +822,7 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
     <div class="nav-h">Warga</div>
     <button data-p="iuran"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>Status Iuran</button>
     <button data-p="warga"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Data Warga</button>
-    <button data-p="akun" class="adm"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Akun Warga</button>
+    <button data-p="akun" class="adm"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Aktivitas Warga</button>
     <div class="nav-h">Dana Terpisah</div>
     <button data-p="patungan"><svg class="ic" aria-hidden="true"><use href="#i-piggy"/></svg>Patungan Dadakan</button>
     <div class="nav-h">Laporan &amp; Sistem</div>
@@ -1091,12 +1091,13 @@ body.ro .g-form{grid-template-columns:minmax(0,1fr)}
       <p class="muted small" style="margin:0 0 10px">Setiap perubahan data oleh admin tercatat otomatis sebagai jejak transparansi untuk pengurus.</p>
       <div class="tbl-wrap" style="max-height:640px"><table id="tblLog" class="rt"></table></div></div>
   </section>
-  <!-- AKUN WARGA -->
+  <!-- AKTIVITAS WARGA -->
   <section class="page" id="p-akun" aria-labelledby="pageTitle">
-    <div class="card"><div class="card-h"><h2>Akun Login Warga</h2><div class="filters"><input id="akQ" type="search" placeholder="Cari blok / nama" aria-label="Cari akun warga"></div></div>
-      <div class="info" id="akInfo"></div>
-      <div class="btn-row"><button class="btn" id="akBulk">🔐 Buat Akun Otomatis (yang belum)</button><button class="btn sec" id="akExport">📥 Export Daftar Akun</button><button class="btn sec" id="akPublish">📡 Publikasikan Ulang Data Warga</button></div>
-      <div class="tbl-wrap" style="max-height:600px;margin-top:16px"><table id="tblAkun" class="rt"></table></div></div>
+    <div class="card"><div class="card-h"><h2>Aktivitas Login Warga</h2><div class="filters"><input id="akQ" type="search" placeholder="Cari blok / nama / email" aria-label="Cari aktivitas warga"></div></div>
+      <div class="info" id="akInfo">Memuat aktivitas login warga…</div>
+      <div class="btn-row"><button class="btn" id="akRefresh" type="button">↻ Perbarui Aktivitas</button><button class="btn sec" id="akExport" type="button">📥 Export Aktivitas</button></div>
+      <div class="tbl-wrap" style="max-height:600px;margin-top:16px"><table id="tblAkun" class="rt"></table></div>
+    </div>
   </section>
   </main>
 </div>
@@ -1242,7 +1243,7 @@ const WARGA_DOMAIN = 'kas03.com';   // akun warga: kode_rumah@kas03.com (mis. g7
 const CFG_KEY='kasRT03_cfg';
 let sb=null, REV=0, _sync=null, LOADED=false, ROLE=null, ME=null, CUR_URL='', CUR_KEY='';
 let _saveMsg='',DIRTY=false,SAVESEQ=0;
-let PUB=null, WROW=null, WPAGE='home', WY=null, WKM='', LAST_CREATED=[];
+let PUB=null, WROW=null, WPAGE='home', WY=null, WKM='';
 function setSync(t){const e=$('#syncStat');if(!e)return;const err=/^⚠/.test(t),busy=/^⏳/.test(t);
   const txt=String(t).replace(/^\s*(\p{Extended_Pictographic})\uFE0F?\s*/u,'');
   e.className='adm'+(err?' err':busy?'':' okk');e.innerHTML=ic(err?'alert':busy?'clock':'cloud')+'<span></span>';e.querySelector('span').textContent=txt}
@@ -1318,6 +1319,7 @@ async function afterLogin(){
   const {data:r,error}=await sb.rpc('my_role');
   if(error){showLoad('❌ Gagal cek hak akses: '+esc(error.message)+'<br><br>Admin: pastikan <b>setup_supabase_v2.sql</b> sudah dijalankan di SQL Editor.<br><br><button class="btn sec" onclick="logout(true)">Logout</button>');return}
   ROLE=r||'warga';
+  startActivityHeartbeat();
   document.body.classList.toggle('ro',ROLE==='pengurus');
   if(ROLE==='warga')return loadWarga();
   return loadState();
@@ -1347,6 +1349,30 @@ async function logout(force){
   if(!force&&!confirm(DIRTY?'Ada perubahan yang BELUM tersimpan ke server. Tetap keluar? (salinan di perangkat ini tetap disimpan)':'Keluar dari aplikasi?'))return;
   LOADED=false;if(ROLE!=='admin'||!DIRTY)localStorage.removeItem(KEY);
   await sb.auth.signOut();location.reload()}
+async function recordLoginActivity(){
+  try{
+    const {data}=await sb.auth.getUser();const u=data?.user;if(!u?.id||!u?.email)return;
+    const now=new Date().toISOString();
+    const {error}=await sb.from('kas_user_activity').upsert({user_id:u.id,email:u.email,last_login:now,last_active:now},{onConflict:'user_id'});
+    if(error)console.warn('Aktivitas login belum tersimpan:',error.message);
+  }catch(e){console.warn('Aktivitas login belum tersimpan:',e?.message||e)}
+}
+async function recordActiveActivity(){
+  try{
+    const {data}=await sb.auth.getUser();const u=data?.user;if(!u?.id||!u?.email)return;
+    const now=new Date().toISOString();
+    const {data:updated,error:updateError}=await sb.from('kas_user_activity').update({email:u.email,last_active:now}).eq('user_id',u.id).select('user_id').maybeSingle();
+    if(updateError)throw updateError;
+    if(!updated){const {error:insertError}=await sb.from('kas_user_activity').insert({user_id:u.id,email:u.email,last_active:now});if(insertError)throw insertError;}
+  }catch(e){console.warn('Aktivitas terakhir belum tersimpan:',e?.message||e)}
+}
+let activityHeartbeat=null;
+function startActivityHeartbeat(){
+  if(activityHeartbeat)clearInterval(activityHeartbeat);
+  recordActiveActivity();
+  activityHeartbeat=setInterval(()=>{if(document.visibilityState==='visible')recordActiveActivity()},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')recordActiveActivity()});
+}
 async function initAuth(){
   if(!window.supabase){$('#loadMsg').textContent='❌ Library Supabase gagal dimuat. Cek koneksi internet lalu refresh.';return}
   let cfg={};try{cfg=JSON.parse(localStorage.getItem(CFG_KEY))||{}}catch(e){}
@@ -1371,7 +1397,7 @@ async function doLogin(){
   $('#lgBtn').disabled=false;$('#lgBtn').innerHTML='Masuk '+ic('arrow');
   if(error){$('#lgPass').setAttribute('aria-invalid','true');$('#lgPass').setAttribute('aria-describedby','lgMsg');$('#lgPass').focus();$('#lgPass').select&&$('#lgPass').select()}
   if(error)$('#lgMsg').textContent=/Invalid login/i.test(error.message)?'Email/kode atau password salah':/not confirmed/i.test(error.message)?'Akun belum dikonfirmasi, hubungi bendahara':error.message;
-  else afterLogin()}
+  else { await recordLoginActivity(); afterLogin() }}
 $('#lgBtn').onclick=doLogin;$('#lgEmail').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#lgPass').focus()}});$('#lgPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 /* ---------- LOGIN: LATAR OTOMATIS (WIB) + TEMA ADMIN + PENGINGAT ---------- */
 /* Aset bawaan = fallback terakhir (dipakai jika belum ada tema default di server / server tidak terjangkau). File ada di root repo. */
@@ -1478,55 +1504,41 @@ function rLog(){const q=($('#lgQ').value||'').toLowerCase();const L=(S.log||[]).
   $('#tblLog').innerHTML=`<thead><tr><th>Waktu</th><th>Oleh</th><th>Aktivitas</th></tr></thead><tbody>`+(L.map(x=>`<tr><td style="white-space:nowrap">${new Date(x.t).toLocaleString('id-ID')}</td><td class="small">${esc(x.by)}</td><td>${esc(x.a)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Belum ada aktivitas tercatat (pencatatan dimulai sejak versi ini).</td></tr>')+'</tbody>'}
 $('#lgQ').addEventListener('input',rLog);
 /* ---------- AKUN WARGA (admin) ---------- */
-function rAkun(){const q=($('#akQ').value||'').toLowerCase();
-  $('#akInfo').innerHTML=`Login warga: <b>kode rumah@${WARGA_DOMAIN}</b> — warga cukup ketik kode rumahnya, mis. <b>${esc(S.houses[0]?akunOf(S.houses[0]):'g701')}</b>. Kode bisa diubah di <b>Data Warga → ✏️</b>. Warga hanya bisa melihat Dashboard, Uang Keluar, dan iuran rumahnya sendiri.`;
-  const rows=S.houses.filter(h=>!q||(h.blok+' '+h.nama+' '+akunOf(h)).toLowerCase().includes(q));
-  const n=S.houses.filter(h=>h.akunDibuat).length;
-  $('#tblAkun').innerHTML=`<thead><tr><th>No</th><th>Blok</th><th>Nama</th><th>Email Login</th><th>Status</th><th></th></tr></thead><tbody>`+
-   rows.map(h=>`<tr><td>${S.houses.indexOf(h)+1}</td><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}</td><td>${esc(akunEmail(h))}</td><td>${h.akunDibuat?badge('ok','Sudah dibuat'):badge('none','Belum')}</td>
-   <td style="white-space:nowrap"><button class="btn ghost" title="Tandai sudah/belum dibuat" onclick="toggleAkun('${h.id}')">${h.akunDibuat?'↩️':'✔️'}</button><button class="btn ghost" title="Teks info login" onclick="waLogin('${h.id}')">💬</button></td></tr>`).join('')+
-   `</tbody><tfoot><tr><td colspan="6">${n} dari ${S.houses.length} rumah sudah punya akun</td></tr></tfoot>`}
-$('#akQ').addEventListener('input',rAkun);
-function toggleAkun(id){const h=houseById(id);h.akunDibuat=!h.akunDibuat;logAct('Tandai akun '+akunEmail(h)+(h.akunDibuat?' sudah':' belum')+' dibuat');save()}
-function loginText(h,pw){return `Halo Bapak/Ibu ${h.nama} (${h.blok}) 🙏\n\nSekarang laporan kas ${S.settings.nama} bisa dilihat online:\n🌐 ${location.origin}\n\nLogin:\n• Kode rumah: *${akunOf(h)}*\n• Password: ${pw?'*'+pw+'*':'(dikirim terpisah oleh bendahara)'}\n\nDi sana Bapak/Ibu bisa melihat saldo kas, rincian pengeluaran, dan catatan iuran rumah sendiri. Setelah login, mohon ganti password lewat menu *Akun*.\n\nSalam,\n${S.settings.bendahara||'Bendahara'} – Bendahara RT 03`}
-function waLogin(id,pw){const h=houseById(id),txt=loginText(h,pw),l=waLink(h.hp,txt);
-  modal(`<h3>💬 Info Login — ${esc(h.blok)}</h3><pre class="wa" id="waTxt">${esc(txt)}</pre><div class="btn-row"><button class="btn" onclick="copyTxt('waTxt')">📋 Salin</button>${l?`<a class="btn ok" target="_blank" href="${l}">Kirim WhatsApp</a>`:''}${pw?`<button class="btn sec" onclick="showCreated(LAST_CREATED,[],'')">← Kembali ke daftar</button>`:''}<button class="btn ghost" onclick="closeModal()">Tutup</button></div>`)}
-$('#akExport').onclick=()=>buildXlsx([{name:'Akun Warga',rows:[[{v:'DAFTAR AKUN LOGIN WARGA',s:1}],[{v:location.origin,s:7}],[],[H_('No'),H_('Blok'),H_('Nama'),H_('Kode Login'),H_('Email Login'),H_('Status Akun')],
-  ...S.houses.map((h,i)=>[C_(i+1),T_(h.blok),T_(h.nama),T_(akunOf(h)),T_(akunEmail(h)),T_(h.akunDibuat?'Sudah dibuat':'Belum')])],cols:[5,10,30,12,24,14],freeze:4}],'Daftar Akun Warga RT03.xlsx');
-$('#akPublish').onclick=()=>publishAll(false);
-function genPw(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';crypto.getRandomValues(new Uint32Array(8)).forEach(x=>s+=a[x%a.length]);return s}
-$('#akBulk').onclick=async()=>{
-  const todo=S.houses.filter(h=>!h.akunDibuat&&h.status!=='Kosong');
-  if(!todo.length)return toast('✅ Semua rumah sudah punya akun');
-  if(!confirm(`Buat ${todo.length} akun warga sekarang?\n\nSEBELUMNYA di Supabase → Authentication → Sign In / Providers:\n1. "Allow new users to sign up" = ON (sementara)\n2. "Confirm email" = OFF\n\nSetelah selesai, MATIKAN lagi "Allow new users to sign up".`))return;
-  const tmp=supabase.createClient(CUR_URL,CUR_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'kas-signup-tmp'}});
-  const created=[],skipped=[];let stop='';const btn=$('#akBulk');btn.disabled=true;
-  for(let i=0;i<todo.length;i++){const h=todo[i];btn.textContent=`⏳ ${i+1}/${todo.length} · ${h.blok}`;
-    const pw=genPw();const {data,error}=await tmp.auth.signUp({email:akunEmail(h),password:pw});
-    if(error){const m=error.message||'';
-      if(/already|registered|exists/i.test(m)){h.akunDibuat=true;skipped.push(h.blok);continue}
-      if(/not allowed|disabled/i.test(m)){stop='Pendaftaran masih dimatikan. Nyalakan dulu "Allow new users to sign up" di Supabase, lalu klik tombol ini lagi.';break}
-      if(/rate limit|too many|429/i.test(m)){stop=/email/i.test(m)?'Supabase mencoba mengirim email konfirmasi. Matikan "Confirm email" di Supabase, lalu klik tombol ini lagi.':'Batas pembuatan akun tercapai (rate limit Supabase). Tunggu ±5 menit lalu klik tombol ini lagi — rumah yang sudah dibuat otomatis dilewati.';break}
-      stop='Error di '+h.blok+': '+m;break}
-    if(data?.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){h.akunDibuat=true;skipped.push(h.blok);continue}
-    h.akunDibuat=true;created.push({id:h.id,blok:h.blok,nama:h.nama,email:akunEmail(h),kode:akunOf(h),pw,needConfirm:!data?.session});
-    await new Promise(r=>setTimeout(r,350));
+let AKTIVITAS_WARGA=[];
+let AKTIVITAS_ERR='';
+const activityTime=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'Belum tercatat';
+async function rAkun(){
+  const q=($('#akQ')?.value||'').trim().toLowerCase();
+  const tbl=$('#tblAkun'); if(!tbl)return;
+  tbl.innerHTML='<tbody><tr><td colspan="6">Memuat data aktivitas…</td></tr></tbody>';
+  try{
+    const {data,error}=await sb.from('kas_user_activity').select('user_id,email,last_login,last_active');
+    if(error)throw error;
+    AKTIVITAS_WARGA=data||[];AKTIVITAS_ERR='';
+  }catch(e){
+    AKTIVITAS_ERR=e?.message||String(e);
+    $('#akInfo').innerHTML=`Belum dapat memuat aktivitas. Pastikan SQL tabel <b>kas_user_activity</b> sudah dijalankan dan kebijakan RLS admin sudah benar. <span class="small">${esc(AKTIVITAS_ERR)}</span>`;
+    tbl.innerHTML='<tbody><tr><td colspan="6">Tidak dapat memuat data. Jalankan SQL yang disertakan, lalu tekan Perbarui Aktivitas.</td></tr></tbody>';
+    return;
   }
-  btn.disabled=false;btn.textContent='🔐 Buat Akun Otomatis (yang belum)';
-  if(created.length||skipped.length){logAct(`Buat ${created.length} akun warga`+(skipped.length?` (${skipped.length} sudah ada)`:''));save()}
-  LAST_CREATED=created;if(created.length)exportCreated();
-  showCreated(created,skipped,stop)};
-function exportCreated(){buildXlsx([{name:'Password Awal',rows:[[{v:'AKUN WARGA BARU — RAHASIA',s:1}],[{v:'Bagikan ke masing-masing warga, lalu simpan file ini dengan aman. '+location.origin,s:7}],[],
-  [H_('Blok'),H_('Nama'),H_('Kode Login'),H_('Email Login'),H_('Password Awal')],...LAST_CREATED.map(c=>[T_(c.blok),T_(c.nama),T_(c.kode),T_(c.email),T_(c.pw)])],cols:[10,30,12,24,16],freeze:4}],`Akun Warga Baru ${todayStr()}.xlsx`)}
-function showCreated(created,skipped,stop){const nc=created.some(c=>c.needConfirm);
-  modal(`<h3>🔐 Hasil Pembuatan Akun</h3>
-   ${stop?`<div class="alert bad">${esc(stop)}</div>`:''}
-   ${nc?`<div class="alert warn">Akun terbuat tapi <b>belum terkonfirmasi</b> (Confirm email masih ON). Jalankan bagian "KONFIRMASI AKUN WARGA" di file SQL v2.</div>`:''}
-   <div class="sum-line"><span>Akun baru dibuat</span><b>${created.length}</b></div><div class="sum-line"><span>Sudah ada sebelumnya</span><b>${skipped.length}</b></div>
-   ${created.length?`<div class="alert ok" style="margin-top:10px">📥 Excel berisi password awal sudah terunduh. <b>Password tidak disimpan di sistem</b>, simpan file itu baik-baik.</div>
-   <div class="tbl-wrap" style="max-height:300px"><table><thead><tr><th>Blok</th><th>Kode</th><th>Password</th><th></th></tr></thead><tbody>${created.map(c=>`<tr><td><b>${esc(c.blok)}</b></td><td>${esc(c.kode)}</td><td><code>${esc(c.pw)}</code></td><td><button class="btn ghost" title="Kirim info login" onclick="waLogin('${c.id}','${c.pw}')">💬</button></td></tr>`).join('')}</tbody></table></div>`:''}
-   <div class="btn-row">${created.length?'<button class="btn sec" onclick="exportCreated()">📥 Download ulang Excel</button>':''}<button class="btn ghost" onclick="closeModal()">Tutup</button></div>
-   <div class="small muted" style="margin-top:8px">⚠️ Jangan lupa MATIKAN lagi <b>Allow new users to sign up</b> di Supabase.</div>`)}
+  const byEmail=new Map(AKTIVITAS_WARGA.map(a=>[(a.email||'').toLowerCase(),a]));
+  const rows=S.houses.filter(h=>!q||(h.blok+' '+h.nama+' '+akunEmail(h)).toLowerCase().includes(q)).map((h,i)=>{
+    const a=byEmail.get((akunEmail(h)||'').toLowerCase());
+    const last= a?.last_active ? new Date(a.last_active).getTime():0;
+    const active=last>0&&(Date.now()-last)<=5*60*1000;
+    return {h,a,active,index:S.houses.indexOf(h)};
+  });
+  const activeCount=rows.filter(x=>x.active).length;
+  $('#akInfo').textContent=`${activeCount} warga terdeteksi aktif dalam 5 menit terakhir · ${rows.filter(x=>x.a?.last_login).length} warga memiliki riwayat login. Status aktif merupakan perkiraan berdasarkan aktivitas aplikasi.`;
+  tbl.innerHTML='<thead><tr><th>No</th><th>Blok</th><th>Nama</th><th>Email Login</th><th>Last Login</th><th>Last Active / Status</th></tr></thead><tbody>'+rows.map(({h,a,active,index})=>`<tr><td>${index+1}</td><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama||'-')}</td><td>${esc(akunEmail(h))}</td><td>${esc(activityTime(a?.last_login))}</td><td>${active?badge('ok','Aktif sekarang'):badge('none',a?.last_active?'Tidak aktif':'Belum tercatat')}<div class="small muted">${esc(activityTime(a?.last_active))}</div></td></tr>`).join('')+'</tbody>';
+}
+$('#akQ').addEventListener('input',rAkun);
+$('#akRefresh').addEventListener('click',()=>rAkun());
+$('#akExport').onclick=()=>{
+  const rows=[[{v:'AKTIVITAS LOGIN WARGA RT03',s:1}],[{v:location.origin,s:7}],[],[H_('No'),H_('Blok'),H_('Nama'),H_('Email Login'),H_('Last Login'),H_('Last Active'),H_('Status')]];
+  S.houses.forEach((h,i)=>{const a=AKTIVITAS_WARGA.find(x=>(x.email||'').toLowerCase()===akunEmail(h).toLowerCase());const active=a?.last_active&&(Date.now()-new Date(a.last_active).getTime()<=300000);rows.push([C_(i+1),T_(h.blok),T_(h.nama),T_(akunEmail(h)),T_(activityTime(a?.last_login)),T_(activityTime(a?.last_active)),T_(active?'Aktif sekarang':a?.last_active?'Tidak aktif':'Belum tercatat')])});
+  buildXlsx([{name:'Aktivitas Warga',rows,cols:[5,10,28,28,22,22,18],freeze:4}],'Aktivitas Warga RT03.xlsx');
+};
 /* ===================== HALAMAN WARGA ===================== */
 async function loadWarga(){
   showLoad('Mengambil data kas...');
@@ -2204,7 +2216,7 @@ function ptStrip(){
 }
 
 /* ---------- NAV ---------- */
-const TITLES={tampilan:['Tampilan Login','Pengingat & tema latar halaman login'],patungan:['Patungan Dadakan','Iuran dadakan di luar Kas RT 03'],dash:['Dashboard','Ringkasan posisi kas & iuran'],masuk:['Uang Masuk','Catat iuran warga & pemasukan lain'],keluar:['Uang Keluar','Catat pengeluaran kas beserta detailnya'],iuran:['Status Iuran','Siapa sudah bayar, siapa menunggak'],warga:['Data Warga','Daftar rumah tetap & nama penghuni'],laporan:['Laporan & Export','Laporan bulanan/tahunan ke Excel & PDF'],surat:['Surat Menyurat','Buat surat undangan, pemberitahuan, pernyataan tinggal, atau surat custom'],setting:['Pengaturan & Backup','Saldo awal, template, backup & import Excel'],log:['Riwayat Aktivitas','Jejak perubahan data oleh admin'],akun:['Akun Warga','Login warga per rumah']};
+const TITLES={tampilan:['Tampilan Login','Pengingat & tema latar halaman login'],patungan:['Patungan Dadakan','Iuran dadakan di luar Kas RT 03'],dash:['Dashboard','Ringkasan posisi kas & iuran'],masuk:['Uang Masuk','Catat iuran warga & pemasukan lain'],keluar:['Uang Keluar','Catat pengeluaran kas beserta detailnya'],iuran:['Status Iuran','Siapa sudah bayar, siapa menunggak'],warga:['Data Warga','Daftar rumah tetap & nama penghuni'],laporan:['Laporan & Export','Laporan bulanan/tahunan ke Excel & PDF'],surat:['Surat Menyurat','Buat surat undangan, pemberitahuan, pernyataan tinggal, atau surat custom'],setting:['Pengaturan & Backup','Saldo awal, template, backup & import Excel'],log:['Riwayat Aktivitas','Jejak perubahan data oleh admin'],akun:['Aktivitas Warga','Last login dan aktivitas terakhir warga']};
 let PAGE='dash';
 document.querySelectorAll('#nav button[data-p]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
 function go(p){if(ROLE!=='admin'&&p==='akun'){toast('⚠️ Halaman Akun Warga hanya dapat diakses Admin');p='dash'}if(ROLE!=='admin'&&p==='tampilan'){toast('⚠️ Halaman Tampilan Login hanya dapat diakses Admin');p='dash'}if(!TITLES[p])p='dash';PAGE=p;closeDrawer();
