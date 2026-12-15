@@ -1973,24 +1973,30 @@ function rekapTahun(y,depth=0){
   return out;
 }
 function bulanBerjalan(y){const d=new Date();if(y<d.getFullYear())return 11;if(y>d.getFullYear())return -1;return d.getMonth()}
-function iuranCalc(grid,tarif,y,uptoM){
+function iuranCalc(grid,tarif,y,uptoM,startM){
   if(uptoM===undefined)uptoM=bulanBerjalan(y);
-  const totalAll=grid.reduce((a,b)=>a+b,0);
-  const totalUpto=grid.slice(0,uptoM+1).reduce((a,b)=>a+b,0);
-  tarif=+tarif||0;const wajib=uptoM+1;
-  if(!tarif)return {grid,totalAll,totalUpto,tarif,cover:null,lunasSd:'-',tunggakan:0,blnTunggak:0,status:'none',label:'Tidak dikenakan',sisaSetahun:0};
-  const cover=Math.min(12,Math.floor(totalUpto/tarif));
-  const tunggakan=Math.max(0,tarif*wajib-totalUpto);
-  const blnTunggak=tunggakan>0?Math.ceil(tunggakan/tarif):0;
-  let status='ok',label='Lunas s.d. bln berjalan';
-  if(cover>=12){label='Lunas 1 tahun'}
+  if(startM===undefined)startM=0;
+  const totalAll=grid.reduce((a,b)=>a+b,0),totalUpto=grid.slice(0,uptoM+1).reduce((a,b)=>a+b,0);
+  tarif=+tarif||0;startM=Math.max(0,Math.min(12,+startM||0));
+  const wajib=Math.max(0,uptoM-startM+1),wajibSetahun=Math.max(0,12-startM);
+  if(!tarif)return {grid,totalAll,totalUpto,tarif,cover:null,startM,wajib:0,kewajibanTahun:0,lunasSd:'-',tunggakan:0,blnTunggak:0,status:'none',label:'Tidak dikenakan',sisaSetahun:0};
+  if(!wajib)return {grid,totalAll,totalUpto,tarif,cover:0,startM,wajib:0,kewajibanTahun:tarif*wajibSetahun,lunasSd:'Belum mulai',tunggakan:0,blnTunggak:0,status:'none',label:'Belum mulai iuran',sisaSetahun:tarif*wajibSetahun};
+  const cover=Math.min(wajib,Math.floor(totalUpto/tarif)),tunggakan=Math.max(0,tarif*wajib-totalUpto),blnTunggak=tunggakan>0?Math.ceil(tunggakan/tarif):0;
+  let status='ok',label=cover>=wajib?(wajib===wajibSetahun?'Lunas 1 tahun':'Lunas s.d. '+BLN[Math.min(11,startM+cover-1)]+' '+y):'Lunas s.d. bln berjalan';
   if(tunggakan>0){status=blnTunggak<=6?'warn':'bad';label='Tunggak '+blnTunggak+' bln'}
-  return {grid,totalAll,totalUpto,tarif,cover,lunasSd:cover>0?BLN[cover-1]+' '+y:'Belum bayar',tunggakan,blnTunggak,status,label,sisaSetahun:Math.max(0,tarif*12-totalAll)};
+  return {grid,totalAll,totalUpto,tarif,cover,startM,wajib,kewajibanTahun:tarif*wajibSetahun,lunasSd:cover>0?BLN[Math.min(11,startM+cover-1)]+' '+y:'Belum bayar',tunggakan,blnTunggak,status,label,sisaSetahun:Math.max(0,tarif*wajibSetahun-totalAll)};
 }
-function iuranHouse(h,y,uptoM){ // uptoM = index bulan acuan (0..11)
+function iuranStartMonth(h,y){
+  if(h.status!=='Kontrak'||!h.mulaiKontrak)return 0;
+  const d=new Date(h.mulaiKontrak+'T00:00:00');
+  if(Number.isNaN(d.getTime()))return 0;
+  if(d.getFullYear()>y)return 12;
+  return d.getFullYear()<y?0:d.getMonth();
+}
+function iuranHouse(h,y,uptoM){
   const grid=Array(12).fill(0);
   S.masuk.forEach(t=>{if(t.houseId===h.id&&t.kategori==='Iuran Warga'&&yOf(t.tgl)===y)grid[mOf(t.tgl)]+=+t.jumlah});
-  return iuranCalc(grid,h.tarif,y,uptoM);
+  return iuranCalc(grid,h.tarif,y,uptoM,iuranStartMonth(h,y));
 }
 const badge=(st,l)=>`<span class="badge ${st==='ok'?'b-ok':st==='warn'?'b-warn':st==='bad'?'b-bad':'b-mute'}">${ic(st==='ok'?'checkc':st==='warn'?'alert':st==='bad'?'xc':'minus')}${esc(l)}</span>`;
 /* ===================== PATUNGAN DADAKAN — dana terpisah dari Kas RT 03 =====================
@@ -2427,12 +2433,12 @@ function rIuran(){
   const f=$('#iuFilter').value,q=$('#iuQ').value.toLowerCase();
   const rows=all.filter(x=>(!f||x.s.status===f)&&(!q||(x.h.blok+' '+x.h.nama).toLowerCase().includes(q)));
   const tm=Array(12).fill(0);rows.forEach(x=>x.s.grid.forEach((v,i)=>tm[i]+=v));
-  $('#tblIuran').innerHTML=`<thead><tr><th>Blok</th><th>Nama</th><th class="num">Tarif</th>${BLN.map(b=>`<th class="num">${b}</th>`).join('')}<th class="num">Total</th><th>Lunas s.d.</th><th class="num">Tunggakan</th><th>Status</th><th></th></tr></thead><tbody>`+
-   rows.map(({h,s})=>`<tr><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}${h.status!=='Dihuni'?` <span class="badge b-mute">${esc(h.status)}</span>`:''}</td><td class="num">${num(h.tarif)}</td>`+
+  $('#tblIuran').innerHTML=`<thead><tr><th>Blok</th><th>Nama</th><th>Mulai Kontrak</th><th class="num">Kewajiban Tahun Ini</th><th class="num">Tarif</th>${BLN.map(b=>`<th class="num">${b}</th>`).join('')}<th class="num">Total</th><th>Lunas s.d.</th><th class="num">Tunggakan</th><th>Status</th><th></th></tr></thead><tbody>`+
+   rows.map(({h,s})=>`<tr><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}${h.status!=='Dihuni'?` <span class="badge b-mute">${esc(h.status)}</span>`:''}</td><td>${h.status==='Kontrak'&&h.mulaiKontrak?fmtTgl(h.mulaiKontrak):'-'}</td><td class=\"num\">${rp(s.kewajibanTahun)}</td><td class="num">${num(h.tarif)}</td>`+
      s.grid.map((v,i)=>`<td class="m ${v?'paid':(i<=cm&&s.tarif&&s.cover!==null&&s.cover<=i)?'due':i>cm?'fut':''}">${v?num(v/1000)+'k':i<=cm&&s.tarif&&s.cover<=i?'•<span class="sr"> belum dibayar</span>':''}</td>`).join('')+
      `<td class="num"><b>${num(s.totalAll)}</b></td><td>${s.lunasSd}</td><td class="num" style="color:${s.tunggakan?'var(--bad)':'inherit'}">${s.tunggakan?num(s.tunggakan):'-'}</td><td>${badge(s.status,s.label)}</td>
      <td style="white-space:nowrap"><button class="btn ghost adm" title="Catat bayar" onclick="quickPay('${h.id}')">➕</button>${s.tunggakan?`<button class="btn ghost" title="Teks pengingat WA" onclick="waReminder('${h.id}')">💬</button>`:''}</td></tr>`).join('')+
-   `</tbody><tfoot><tr><td colspan="3">${rows.length} rumah</td>${tm.map(v=>`<td class="num small">${v?num(v/1000)+'k':''}</td>`).join('')}<td class="num">${num(tm.reduce((a,b)=>a+b,0))}</td><td></td><td class="num">${num(rows.reduce((a,x)=>a+x.s.tunggakan,0))}</td><td colspan="2"></td></tr></tfoot>`;
+   `</tbody><tfoot><tr><td colspan="5">${rows.length} rumah</td>${tm.map(v=>`<td class="num small">${v?num(v/1000)+'k':''}</td>`).join('')}<td class="num">${num(tm.reduce((a,b)=>a+b,0))}</td><td></td><td class="num">${num(rows.reduce((a,x)=>a+x.s.tunggakan,0))}</td><td colspan="2"></td></tr></tfoot>`;
 }
 ['change','input'].forEach(ev=>{$('#iuFilter').addEventListener(ev,rIuran);$('#iuQ').addEventListener(ev,rIuran)});
 function quickPay(id){go('masuk');resetMasukForm();$('#fmKat').value='Iuran Warga';$('#fmHouseSearch').value=hLabel(houseById(id));updHouseInfo(true);$('#fmJml').focus()}
@@ -2452,8 +2458,8 @@ $('#iuBroadcast').onclick=()=>{
 function rWarga(){
   const q=$('#wgQ').value.toLowerCase();$('#wgCount').textContent=S.houses.length;
   const rows=S.houses.filter(h=>!q||(h.blok+' '+h.nama).toLowerCase().includes(q));
-  $('#tblWarga').innerHTML=`<thead><tr><th>No</th><th>Blok / No. Rumah</th><th>Nama Warga</th><th class="num">Tarif / Bulan</th><th>Status Hunian</th><th>Akun Login</th><th>No. HP</th><th>Keterangan</th><th></th></tr></thead><tbody>`+
-   rows.map(h=>`<tr><td>${S.houses.indexOf(h)+1}</td><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}</td><td class="num">${rp(h.tarif)}</td><td><span class="badge ${h.status==='Dihuni'?'b-ok':h.status==='Kontrak'?'b-pri':'b-mute'}">${esc(h.status)}</span></td><td class="small">${esc(akunOf(h))}</td><td>${esc(h.hp)}</td><td class="small">${esc(h.ket)}</td><td><button class="btn ghost adm" title="Ubah data rumah" onclick="editW('${h.id}')">✏️</button></td></tr>`).join('')+'</tbody>';
+  $('#tblWarga').innerHTML=`<thead><tr><th>No</th><th>Blok / No. Rumah</th><th>Nama Warga</th><th class="num">Tarif / Bulan</th><th>Status Hunian</th><th>Mulai Kontrak</th><th>Akun Login</th><th>No. HP</th><th>Keterangan</th><th></th></tr></thead><tbody>`+
+   rows.map(h=>`<tr><td>${S.houses.indexOf(h)+1}</td><td><b>${esc(h.blok)}</b></td><td>${esc(h.nama)}</td><td class="num">${rp(h.tarif)}</td><td><span class="badge ${h.status==='Dihuni'?'b-ok':h.status==='Kontrak'?'b-pri':'b-mute'}">${esc(h.status)}</span></td><td>${h.status==='Kontrak'&&h.mulaiKontrak?fmtTgl(h.mulaiKontrak):'-'}</td><td class="small">${esc(akunOf(h))}</td><td>${esc(h.hp)}</td><td class="small">${esc(h.ket)}</td><td><button class="btn ghost adm" title="Ubah data rumah" onclick="editW('${h.id}')">✏️</button></td></tr>`).join('')+'</tbody>';
 }
 $('#wgQ').addEventListener('input',rWarga);
 function editW(id){const h=houseById(id);
@@ -2461,17 +2467,20 @@ function editW(id){const h=houseById(id);
   <label>Nama Warga / Penghuni</label><input id="ewNama" value="${esc(h.nama)}">
   <div class="row2"><div><label>Tarif Iuran / Bulan (Rp)</label><input id="ewTarif" value="${num(h.tarif)}" inputmode="numeric"></div>
   <div><label>Status Hunian</label><select id="ewSt">${['Dihuni','Kontrak','Kosong','Lainnya'].map(s=>`<option ${s===h.status?'selected':''}>${s}</option>`).join('')}</select></div></div>
+  <div id="ewKontrakWrap" style="${h.status==='Kontrak'?'':'display:none'}"><label>Tanggal Mulai Kontrak</label><input id="ewMulaiKontrak" type="date" value="${esc(h.mulaiKontrak||'')}"><div class="muted small">Iuran mulai dihitung dari bulan tanggal masuk. Contoh masuk 20 November = kewajiban November dan Desember.</div></div>
   <label>No. HP / WhatsApp</label><input id="ewHp" value="${esc(h.hp)}" placeholder="08xxxxxxxxxx">
   <label>Akun login warga</label><div style="display:flex;align-items:center;gap:6px"><input id="ewAkun" value="${esc(akunOf(h))}" autocapitalize="none" style="margin:0"><span class="muted">@${WARGA_DOMAIN}</span></div>
   <label>Keterangan</label><input id="ewKet" value="${esc(h.ket)}" placeholder="mis. pindah Juni 2026, pemilik baru ...">
   <div class="info small">Blok rumah terkunci karena jumlah rumah tetap. Jika penghuni berganti, cukup ganti nama — riwayat iuran tetap melekat di rumah ini.</div>
   <div class="btn-row"><button class="btn" id="ewSave">💾 Simpan</button><button class="btn ghost" onclick="closeModal()">Batal</button></div>`);
   moneyInput($('#ewTarif'));
+  $('#ewSt').addEventListener('change',()=>{$('#ewKontrakWrap').style.display=$('#ewSt').value==='Kontrak'?'':'none'});
   $('#ewSave').onclick=()=>{const nm=$('#ewNama').value.trim();if(!nm)return invalid('ewNama','Nama wajib diisi');
+    const mulaiKontrak=$('#ewMulaiKontrak').value;if($('#ewSt').value==='Kontrak'&&!mulaiKontrak)return invalid('ewMulaiKontrak','Tanggal mulai kontrak wajib diisi');
     const ak=$('#ewAkun').value.trim().toLowerCase();if(!/^[a-z0-9]+$/.test(ak))return invalid('ewAkun','Akun hanya huruf kecil dan angka, contoh g701');if(S.houses.some(x=>x!==h&&akunOf(x)===ak))return invalid('ewAkun','Akun '+ak+' sudah dipakai rumah lain');
     if(nm!==h.nama&&!$('#ewKet').value.includes('sebelumnya'))h.ket=($('#ewKet').value.trim()?$('#ewKet').value.trim()+'; ':'')+'sebelumnya: '+h.nama;else h.ket=$('#ewKet').value.trim();
     if(ak!==akunOf(h)){h.akun=ak;h.akunDibuat=false}logAct('Ubah data rumah '+h.blok+' ('+nm+')');
-    h.nama=nm;h.tarif=parseNum($('#ewTarif').value);h.status=$('#ewSt').value;h.hp=$('#ewHp').value.trim();closeModal();_saveMsg='Data '+h.blok;save();toast('⏳ Data '+h.blok+' diperbarui, menyimpan ke server…')}}
+    h.nama=nm;h.tarif=parseNum($('#ewTarif').value);h.status=$('#ewSt').value;if(h.status==='Kontrak')h.mulaiKontrak=mulaiKontrak;h.hp=$('#ewHp').value.trim();closeModal();_saveMsg='Data '+h.blok;save();toast('⏳ Data '+h.blok+' diperbarui, menyimpan ke server…')}}
 /* ---------- KUITANSI ---------- */
 function terbilang(n){const s=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];n=Math.floor(n);
   if(n<12)return s[n];if(n<20)return terbilang(n-10)+' belas';if(n<100)return terbilang(Math.floor(n/10))+' puluh '+terbilang(n%10);
