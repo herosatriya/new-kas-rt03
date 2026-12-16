@@ -1293,11 +1293,11 @@ async function pushRemote(){
 function buildPublic(){
   const years={};
   yearsAvailable().forEach(y=>{
-    const r=rekapTahun(y),cm=Math.max(0,bulanBerjalan(y));
-    const st=S.houses.map(h=>iuranHouse(h,y,cm));const c={ok:0,warn:0,bad:0,none:0};st.forEach(s=>c[s.status]++);
+    const r=rekapTahun(y),rawMonth=bulanBerjalan(y),cm=Math.max(0,rawMonth);
+    const st=S.houses.map(h=>iuranHouse(h,y,rawMonth<0?11:cm));const c={ok:0,warn:0,bad:0,none:0};st.forEach(s=>c[s.status]++);
     const kat={};S.keluar.filter(t=>yOf(t.tgl)===y).forEach(t=>kat[t.kategori]=(kat[t.kategori]||0)+ +t.jumlah);
     years[y]={rekap:r.map(x=>({awal:x.awal,masuk:x.masuk,keluar:x.keluar,akhir:x.akhir})),status:c,lunas12:st.filter(s=>s.cover>=12).length,
-      nRumah:S.houses.length,asOf:cm,kat,
+      nRumah:S.houses.length,asOf:rawMonth,kat,
       keluar:S.keluar.filter(t=>yOf(t.tgl)===y).sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,kategori:t.kategori,uraian:t.uraian,jumlah:+t.jumlah,penerima:t.penerima||''}))};
   });
   const s=S.settings;
@@ -1308,8 +1308,8 @@ function buildWargaRows(){
   const jumlahTahun=[1,3,5].includes(+S.settings.batasRiwayatIuranWarga)?+S.settings.batasRiwayatIuranWarga:1;
   const tahunSekarang=new Date().getFullYear(),tahunMinimum=tahunSekarang-jumlahTahun+1;
   S.houses.forEach(h=>{const ak=akunOf(h);if(!ak||seen.has(ak))return;seen.add(ak);
-    rows.push({akun:ak,updated_at:now,data:{blok:h.blok,nama:h.nama,tarif:+h.tarif||0,status:h.status,
-      tx:S.masuk.filter(t=>t.houseId===h.id&&t.kategori==='Iuran Warga'&&yOf(t.tgl)>=tahunMinimum&&yOf(t.tgl)<=tahunSekarang).sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,jumlah:+t.jumlah,metode:t.metode||'',ket:t.ket||''}))}})});
+    rows.push({akun:ak,updated_at:now,data:{blok:h.blok,nama:h.nama,tarif:+h.tarif||0,status:h.status,mulaiKontrak:h.mulaiKontrak||'',
+      tx:S.masuk.filter(t=>t.houseId===h.id&&t.kategori==='Iuran Warga').sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(t=>({tgl:t.tgl,jumlah:+t.jumlah,metode:t.metode||'',ket:t.ket||''}))}})});
   return rows;
 }
 async function publishAll(silent){
@@ -1573,9 +1573,10 @@ $('#wYear').onchange=e=>{WY=+e.target.value;WKM='';wGo(WPAGE)};
 function wGo(p){WPAGE=p;document.querySelectorAll('.w-nav button').forEach(b=>{const on=b.dataset.w===p;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});document.title=({home:'Beranda',keluar:'Uang Keluar',iuran:'Iuran Saya',akun:'Akun'})[p]+' — Kas RT 03';
   const hd=$('#wHead');hd.classList.toggle('hero',p==='home');hd.classList.toggle('compact',p!=='home');hd.classList.toggle('home-view',p==='home');
   ({home:wHome,keluar:wKeluar,iuran:wIuran,akun:wAkun})[p]();$('#wMain').insertAdjacentHTML('afterbegin','<h1 class="sr">'+({home:'Beranda',keluar:'Uang Keluar',iuran:'Iuran Saya',akun:'Akun'})[p]+'</h1>');window.scrollTo(0,0);$('#wMain').focus({preventScroll:true})}
-function myIuran(y){if(!WROW)return null;const d=WROW.data,grid=Array(12).fill(0);
-  d.tx.forEach(t=>{if(yOf(t.tgl)===y)grid[mOf(t.tgl)]+=+t.jumlah});
-  return {...iuranCalc(grid,d.tarif,y,Math.max(0,bulanBerjalan(y))),tx:d.tx.filter(t=>yOf(t.tgl)===y)}}
+function myIuran(y){if(!WROW)return null;const d=WROW.data,rawMonth=bulanBerjalan(y),upto=rawMonth<0?11:Math.max(0,rawMonth);
+  const house={tarif:d.tarif,status:d.status,mulaiKontrak:d.mulaiKontrak||''};
+  const ledger=iuranLedger(house,d.tx,y,upto);
+  return {...iuranCalc(ledger.grid,d.tarif,y,upto,ledger.startYear===y?ledger.startMonth:0),...ledger,tx:d.tx.filter(t=>yOf(t.tgl)===y)}}
 /* sparkline dekoratif: titik = saldo akhir per bulan (data aktual) */
 function sparkSvg(vals){const n=vals.length;if(n<2)return '';const mn=Math.min(...vals),mx=Math.max(...vals),W=104,H=44,rg=(mx-mn)||1;
   const pts=vals.map((v,i)=>(i*(W-4)/(n-1)+2).toFixed(1)+','+(H-4-((v-mn)/rg)*(H-8)).toFixed(1)).join(' ');
@@ -1612,18 +1613,14 @@ function getDuesStatus(house,payments,currentDate,opts){
     return Object.assign(base,{reason:'exempt',msg:kosong?'Rumah ini berstatus kosong dan saat ini tidak dikenakan iuran bulanan.':'Rumah ini tidak dikenakan iuran bulanan, sehingga tidak ada tagihan yang perlu dibayar.'});
   }
   const todayIso=`${now.y}-${pad2(now.m+1)}-${pad2(now.d)}`;
-  const grid=Array(12).fill(0);
-  (payments||[]).forEach(t=>{
-    if(!t||t.verified===false||String(t.status||'').toLowerCase()==='pending')return;   // hanya pembayaran terverifikasi/tercatat
-    const j=+t.jumlah;if(!(j>0))return;
-    const tg=String(t.tgl||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(tg))return;
-    if(+tg.slice(0,4)!==year||tg>todayIso)return;                                         // periode yang benar, bukan tanggal masa depan
-    grid[+tg.slice(5,7)-1]+=j;                                                            // pembayaran ganda = kredit tambahan, tidak pernah negatif
-  });
   const isNow=year===now.y,m=isNow?now.m:11,pastDue=isNow?now.d>dueDay:true;
+  const eligible=(payments||[]).filter(t=>t&&t.verified!==false&&String(t.status||'').toLowerCase()!=='pending'&&String(t.tgl||'')<=todayIso);
+  const ledger=iuranLedger(house,eligible,year,m),grid=ledger.grid;
+  const billStart=ledger.startYear===year?ledger.startMonth:0;
+  if(ledger.startYear>year||(ledger.startYear===year&&billStart>m))return Object.assign(base,{reason:'not-started',startMonth:billStart,grid,msg:'Iuran untuk rumah ini belum mulai berlaku pada periode yang dipilih.'});
   const paid=grid.reduce((a,b)=>a+b,0);
-  const dueBefore=tarif*m,dueThrough=tarif*(m+1);
-  const arrearsPrev=Math.max(0,dueBefore-paid);
+  const dueBefore=tarif*Math.max(0,m-billStart),dueThrough=tarif*Math.max(0,m-billStart+1);
+  const arrearsPrev=ledger.arrearsBefore+Math.max(0,dueBefore-paid);
   const currentPaid=Math.min(tarif,Math.max(0,paid-dueBefore));
   const currentUnpaid=tarif-currentPaid;
   const outstanding=arrearsPrev+currentUnpaid;
@@ -1632,8 +1629,8 @@ function getDuesStatus(house,payments,currentDate,opts){
   const ml=isNow?BULAN[m]:`${BULAN[m]} ${year}`;
   const dueLabel=fmtTgl(`${year}-${pad2(m+1)}-${pad2(dueDay)}`);
   const daysLeft=isNow?dueDay-now.d:0,daysLate=isNow?now.d-dueDay:0;
-  const out=Object.assign(base,{m,grid,paid,paidThisMonth:grid[m],arrearsPrev,currentPaid,currentUnpaid,outstanding,overdue,covered,pastDue,dueLabel,daysLeft,daysLate,monthLabel:ml});
-  const lunasSd=covered>=1?`${BULAN[covered-1]} ${year}`:'';
+  const out=Object.assign(base,{m,grid,paid,paidThisMonth:grid[m],arrearsPrev,currentPaid,currentUnpaid,outstanding,overdue,covered,startMonth:billStart,pastDue,dueLabel,daysLeft,daysLate,monthLabel:ml});
+  const lunasSd=covered>=1?`${BULAN[Math.min(11,billStart+covered-1)]} ${year}`:'';
   if(arrearsPrev>0){                                                                     // 1) tunggakan lama selalu menang — tidak pernah tersembunyi
     const n=Math.ceil(overdue/tarif);
     out.kind='arrears';out.tone='red';out.icon='alert';out.label='Ada Tunggakan';
@@ -1801,7 +1798,7 @@ function wIuran(){
   const tone=du.tone==='red'?'out':du.tone==='amber'?'warn':'in',colr=du.tone==='red'?'var(--bad)':du.tone==='amber'?'#7A4E00':'var(--ok)';
   const amt=du.overdue>0?du.overdue:du.outstanding;   /* angka yang sama dengan kartu status di atasnya */
   const kurLbl=du.overdue>0?'Total kekurangan':(du.outstanding>0?'Tagihan bulan ini':`Kekurangan s.d. ${BLN[cm]}`);
-  const cell=i=>{const cls=i<du.covered?'c':i>cm?'f':(i===cm&&!du.pastDue)?'w':'d';
+  const cell=i=>{const cls=(du.grid[i]||0)>=d.tarif?'c':i<(du.startMonth||0)?'f':i>cm?'f':(i===cm&&!du.pastDue)?'w':'d';
     const body=cls==='c'?'✔<span>Lunas</span>':cls==='f'?ic('clock')+'<span>Belum jatuh tempo</span>':cls==='w'?ic('calendar')+`<span>Jatuh tempo tgl ${du.dueDay}</span>`:ic('xc')+'<span>Belum dibayar</span>';
     return `<div class="${cls}"><b>${BLN[i]}</b>${body}</div>`};
   $('#wMain').innerHTML=`<div class="w-card w-hero2"><div class="lbl">Rumah ${esc(d.blok)}</div><div class="big">${esc(d.nama)}</div><div class="lbl">Tarif iuran ${rp(d.tarif)}/bulan</div></div>
@@ -1953,6 +1950,13 @@ function yearsAvailable(){
   const s=new Set([Y(),new Date().getFullYear()]);
   [...S.masuk,...S.keluar].forEach(t=>s.add(yOf(t.tgl)));
   Object.keys(S.settings.saldoAwal||{}).forEach(y=>s.add(+y));
+  S.houses.forEach(h=>{
+    const tarif=+h.tarif||0;if(!tarif)return;
+    const tx=S.masuk.filter(t=>t.houseId===h.id&&t.kategori==='Iuran Warga'&&(+t.jumlah||0)>0);if(!tx.length)return;
+    const isContract=h.status==='Kontrak'&&h.mulaiKontrak,first=isContract?yOf(h.mulaiKontrak):Math.min(Y(),...tx.map(t=>yOf(t.tgl)));
+    const start=isContract?mOf(h.mulaiKontrak):0,months=tx.reduce((a,t)=>a+(+t.jumlah||0),0)/tarif;
+    const end=first+Math.floor((start+months-1)/12);for(let yy=first;yy<=end;yy++)s.add(yy);
+  });
   return [...s].sort();
 }
 function saldoAwalTahun(y,depth=0){
@@ -1993,10 +1997,46 @@ function iuranStartMonth(h,y){
   if(d.getFullYear()>y)return 12;
   return d.getFullYear()<y?0:d.getMonth();
 }
+/* ---------- ALOKASI IURAN LINTAS TAHUN (FIFO) ----------
+   Pembayaran dialokasikan ke bulan kewajiban tertua yang belum lunas.
+   Kelebihan pembayaran otomatis menjadi kredit bulan-bulan berikutnya.
+   Tanggal transaksi kas tetap tanggal penerimaan sebenarnya. */
+function iuranLedger(h,payments,untilYear,untilMonth){
+  const tarif=Math.max(0,+h.tarif||0),grid=Array(12).fill(0);
+  const raw=(payments||[]).filter(t=>t&&t.tgl&&/^\d{4}-\d{2}-\d{2}$/.test(t.tgl)&&(+t.jumlah||0)>0&&
+    (!t.houseId||!h.id||t.houseId===h.id)&&(!t.kategori||t.kategori==='Iuran Warga'));
+  const contract=h.status==='Kontrak'&&h.mulaiKontrak;
+  const cd=contract?new Date(h.mulaiKontrak+'T00:00:00'):null;
+  const firstTx=raw.slice().sort((a,b)=>a.tgl.localeCompare(b.tgl))[0]||null;
+  const startYear=cd&&!Number.isNaN(cd.getTime())?cd.getFullYear():(firstTx?yOf(firstTx.tgl):Y());
+  // Untuk rumah non-kontrak, jangan mulai dari Januari pada tahun transaksi paling awal
+  // bila transaksi pertama baru tercatat di bulan lain. Estimasikan bulan kewajiban awal
+  // dari jumlah bulan yang dibayar pada transaksi pertama. Ini mencegah transaksi Des 2025
+  // menghabiskan kredit untuk Jan-Nov 2025 dan menggeser seluruh pembayaran 2026.
+  const firstTxMonths=firstTx?Math.max(1,Math.ceil((+firstTx.jumlah||0)/tarif)):1;
+  const inferredStartMonth=firstTx?Math.max(0,mOf(firstTx.tgl)-firstTxMonths+1):0;
+  const startMonth=cd&&!Number.isNaN(cd.getTime())?cd.getMonth():inferredStartMonth;
+  const startDate=`${startYear}-${String(startMonth+1).padStart(2,'0')}-01`;
+  const valid=raw.filter(t=>t.tgl>=startDate&&t.tgl<=`${untilYear}-${String(untilMonth+1).padStart(2,'0')}-31`).sort((a,b)=>a.tgl.localeCompare(b.tgl));
+  if(!tarif)return {grid,paidBefore:0,paidYear:0,arrearsBefore:0,startYear,startMonth};
+  let credit=valid.reduce((a,t)=>a+(+t.jumlah||0),0),paidBefore=0,arrearsBefore=0;
+  for(let yy=startYear;yy<=untilYear;yy++){
+    const first=yy===startYear?startMonth:0,last=yy===untilYear?untilMonth:11;
+    for(let mm=first;mm<=last;mm++){
+      const allocated=Math.min(tarif,credit);credit-=allocated;
+      if(yy<untilYear){paidBefore+=allocated;arrearsBefore+=tarif-allocated}
+      else grid[mm]=allocated;
+    }
+  }
+  return {grid,paidBefore,paidYear:grid.reduce((a,b)=>a+b,0),arrearsBefore,startYear,startMonth};
+}
 function iuranHouse(h,y,uptoM){
-  const grid=Array(12).fill(0);
-  S.masuk.forEach(t=>{if(t.houseId===h.id&&t.kategori==='Iuran Warga'&&yOf(t.tgl)===y)grid[mOf(t.tgl)]+=+t.jumlah});
-  return iuranCalc(grid,h.tarif,y,uptoM,iuranStartMonth(h,y));
+  if(uptoM===undefined)uptoM=bulanBerjalan(y);
+  if(uptoM<0)uptoM=11; // tahun yang akan datang: tampilkan seluruh 12 bulan agar pembayaran advance terlihat
+  const safeMonth=Math.max(0,Math.min(11,uptoM));
+  const tx=S.masuk.filter(t=>t.houseId===h.id&&t.kategori==='Iuran Warga');
+  const ledger=iuranLedger(h,tx,y,safeMonth);
+  return {...iuranCalc(ledger.grid,h.tarif,y,uptoM,iuranStartMonth(h,y)),cashReceived:tx.filter(t=>yOf(t.tgl)===y).reduce((a,t)=>a+(+t.jumlah||0),0),...ledger};
 }
 const badge=(st,l)=>`<span class="badge ${st==='ok'?'b-ok':st==='warn'?'b-warn':st==='bad'?'b-bad':'b-mute'}">${ic(st==='ok'?'checkc':st==='warn'?'alert':st==='bad'?'xc':'minus')}${esc(l)}</span>`;
 /* ===================== PATUNGAN DADAKAN — dana terpisah dari Kas RT 03 =====================
@@ -2339,7 +2379,7 @@ function updHouseInfo(force){
   const isI=$('#fmKat').value==='Iuran Warga';$('#fmHouseWrap').style.display=isI?'':'none';
   const h=houseFromInput(),box=$('#fmHouseInfo');
   if(!isI||!h){box.style.display='none';$('#fmQuick').innerHTML='<span class="muted small">Pilih rumah dulu</span>';return}
-  const s=iuranHouse(h,Y(),Math.max(0,bulanBerjalan(Y())));
+  const s=iuranHouse(h,Y(),bulanBerjalan(Y())<0?11:bulanBerjalan(Y()));
   box.style.display='block';
   box.innerHTML=`<b>${esc(hLabel(h))}</b> · Tarif ${rp(h.tarif)}/bln<br>Sudah bayar ${Y()}: <b>${rp(s.totalAll)}</b> · Lunas s.d.: <b>${s.lunasSd}</b><br>${s.tunggakan>0?`<span style="color:var(--bad)">Tunggakan s.d. bulan ini: <b>${rp(s.tunggakan)}</b> (${s.blnTunggak} bln)</span>`:'<span style="color:var(--ok)">Tidak ada tunggakan ✔</span>'} · Sisa s.d. Des: ${rp(s.sisaSetahun)}`;
   const t=+h.tarif;
@@ -2421,7 +2461,7 @@ function rKeluar(){
 ['change','input'].forEach(ev=>['#fkFilterBln','#fkFilterKat','#fkFilterQ'].forEach(s=>$(s).addEventListener(ev,rKeluar)));
 /* ---------- STATUS IURAN ---------- */
 function rIuran(){
-  const y=Y(),bb=bulanBerjalan(y),cm=Math.max(0,bb);
+  const y=Y(),bb=bulanBerjalan(y),cm=bb<0?11:bb;
   const all=S.houses.map(h=>({h,s:iuranHouse(h,y,cm)}));
   const c={ok:0,warn:0,bad:0,none:0};all.forEach(x=>c[x.s.status]++);
   const totT=all.reduce((a,x)=>a+x.s.tunggakan,0),totB=all.reduce((a,x)=>a+x.s.totalAll,0);
@@ -2444,7 +2484,7 @@ function rIuran(){
 function quickPay(id){go('masuk');resetMasukForm();$('#fmKat').value='Iuran Warga';$('#fmHouseSearch').value=hLabel(houseById(id));updHouseInfo(true);$('#fmJml').focus()}
 function copyTxt(id){const t=document.getElementById(id).innerText;navigator.clipboard?.writeText(t).then(()=>toast('📋 Teks disalin, tinggal paste di WhatsApp'),()=>{const r=document.createRange();r.selectNode(document.getElementById(id));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');toast('📋 Teks disalin')})}
 function waReminder(id){
-  const h=houseById(id),y=Y(),cm=Math.max(0,bulanBerjalan(y)),s=iuranHouse(h,y,cm);
+  const h=houseById(id),y=Y(),cm=bulanBerjalan(y)<0?11:bulanBerjalan(y),s=iuranHouse(h,y,cm);
   const txt=`Assalamu'alaikum / Selamat ${new Date().getHours()<11?'pagi':new Date().getHours()<15?'siang':'sore'} Bapak/Ibu ${h.nama} (${h.blok}) 🙏\n\nKami informasikan catatan iuran kas ${S.settings.nama} tahun ${y}:\n• Tarif iuran: ${rp(h.tarif)}/bulan\n• Sudah dibayarkan: ${rp(s.totalAll)} (lunas s.d. ${s.lunasSd})\n• Kekurangan s.d. ${BULAN[cm]} ${y}: *${rp(s.tunggakan)}* (${s.blnTunggak} bulan)\n\n${S.settings.rekening?'Pembayaran dapat ditransfer ke '+S.settings.rekening+' atau tunai ke Bendahara.\n':'Pembayaran dapat diserahkan ke Bendahara RT.\n'}Mohon abaikan pesan ini apabila sudah melakukan pembayaran. Terima kasih atas partisipasinya 🙏\n\nSalam,\n${S.settings.bendahara||'Bendahara'} – Bendahara RT 03`;
   const hp=(h.hp||'').replace(/\D/g,'').replace(/^0/,'62');
   modal(`<h3>💬 Pengingat Iuran — ${esc(h.blok)}</h3><pre class="wa" id="waTxt">${esc(txt)}</pre><div class="btn-row"><button class="btn" onclick="copyTxt('waTxt')">📋 Salin Teks</button>${hp?`<a class="btn ok" target="_blank" href="https://wa.me/${hp}?text=${encodeURIComponent(txt)}">Buka WhatsApp</a>`:'<span class="muted small" style="align-self:center">Isi No. HP di Data Warga untuk tombol kirim langsung</span>'}<button class="btn ghost" onclick="closeModal()">Tutup</button></div>`)}
@@ -2664,7 +2704,7 @@ $('#lpExpThn').onclick=async()=>{
   // grid iuran
   const G=[[{v:`REKAP IURAN WARGA — TAHUN ${y}`,s:1}],[{v:'Nominal yang diterima per bulan (basis kas)',s:7}],[],[H_('No'),H_('Blok'),H_('Nama Warga'),H_('Tarif/Bulan'),...BLN.map(H_),H_('Total Dibayar'),H_('Kekurangan s.d. Des'),H_('Lunas s.d.'),H_('Status')]];
   const cm=Math.max(0,bulanBerjalan(y));
-  S.houses.forEach((h,i)=>{const s=iuranHouse(h,y,cm),rr=5+i;G.push([C_(i+1),T_(h.blok),T_(h.nama),M_(h.tarif),...s.grid.map(v=>v?{v,s:12}:{v:'',s:4}),{f:`SUM(E${rr}:P${rr})`,v:s.totalAll,s:4},{f:`MAX(0,D${rr}*12-Q${rr})`,v:s.sisaSetahun,s:4},T_(s.lunasSd),T_(s.label)])});
+  S.houses.forEach((h,i)=>{const s=iuranHouse(h,y,cm<0?11:cm),rr=5+i;G.push([C_(i+1),T_(h.blok),T_(h.nama),M_(h.tarif),...s.grid.map(v=>v?{v,s:12}:{v:'',s:4}),{f:`SUM(E${rr}:P${rr})`,v:s.totalAll,s:4},{f:`MAX(0,D${rr}*12-Q${rr})`,v:s.sisaSetahun,s:4},T_(s.lunasSd),T_(s.label)])});
   const ge=G.length;G.push([{v:'TOTAL',s:5},{v:'',s:5},{v:'',s:5},{v:'',s:5},...BLN.map((b,i)=>({f:`SUM(${colL(4+i)}5:${colL(4+i)}${ge})`,s:6})),{f:`SUM(Q5:Q${ge})`,s:6},{f:`SUM(R5:R${ge})`,s:6},{v:'',s:5},{v:'',s:5}]);
   // kategori x bulan
   const kats=[...new Set(S.keluar.filter(t=>yOf(t.tgl)===y).map(t=>t.kategori))];
